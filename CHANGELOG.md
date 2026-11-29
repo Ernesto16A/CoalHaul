@@ -4,6 +4,21 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.36 · 29 Nov 2026
+- **New building: the copper mine.** It works like the iron mine, with copper ore in place of iron ore. Build one from the Yards list (Copper mine, 3 x 3; R turns it). You can build as many as you like.
+  - **Site:** it starts as a site and costs the same as an iron mine: coal 50 t, rock 50 t, gravel 50 t and 20 planks, delivered to its unloading pad.
+  - **Switch:** a finished copper mine starts switched off. Go inside and use the main switch on the back wall.
+  - **Power and water:** it needs power from a power plant touching its yard, and water in the tank container by its gate. It burns 1 t of the plant's coal for each ton of copper ore it makes.
+  - **Loading:** park under the ore pipe behind the building and hold Space to load copper ore. It goes in the same bulk beds as coal, rock and iron ore.
+  - **Desk window:** shows the mine's status, its storage upgrade (+50 t a level) and the icon and text on the pipe.
+- **Each copper mine has its own** place, yard, site, switch, store, upgrades, pipe, tank and power. `/tp coppermine` takes you to the first one, then `/tp coppermine2` and so on.
+- **The building:** a pit head under a copper roof gone green with verdigris, with a steel headframe and two sheave wheels over the shaft on the lower wing. Its yard has copper-coloured trim.
+- **New cargo: copper ore.** It is green, with copper glints, on beds, on the pipe, in the cargo list and on yard signs. **Copper ore has no use yet:** nothing buys it, and the foundry does not take it.
+- **Fixes along the way:**
+  - The desk window of an iron mine or quarry copy now shows that copy's own status and colour, not the first one's.
+  - An iron mine copy's pipe now has the iron mine's colour.
+- **Check:** a new `coppers` group. It builds two copper mines from the card, finishes them, powers them, checks that each mines ore and fills a dump truck under its pipe, then checks the save and demolishes them. The copper mine is also in the buildings group and in the test worlds, where it stands in the old lumberyard's place.
+
 ## 0.1.35 · 28 Nov 2026
 - **The lumberyard is rebuilt: a 5 x 3 yard, as many as you like.** Build one from the Yards list (Lumberyard, 5 x 3; R turns it).
   - **Layout:** the building stands in the middle of the front row, with its door facing into the yard. There are **two gates** in the front wall, one either side of the building: drive in one, round behind the building, and out the other. Plots run along the back wall and both side walls, and the two back corners are plots too.
