@@ -4,6 +4,10 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.42 · 1 Dec 2026
+- **Fix: lumberyards placed before 0.1.40 had no tank container**, so their trees could never be planted. Each one now gets its small tank container by the gate (right of the gate away from the building, as you drive in), once. If you later take it away, it is not given again (saved as `wt`).
+- **Check:** for the one-time tank, its place, the save, and not getting it back once taken away. Test save v0.1.42 kept.
+
 ## 0.1.41 · 1 Dec 2026
 - **Fix: the ground flickered.** Since 0.1.40 the lumberyard's planting threw away all the ground's cached pictures every half second, even when nothing was planted or grew. The whole ground was redrawn twice a second, and chunks flashed plain green while they were made again. Now the pictures are only made again when a tree is planted or grows a stage.
 - **Check:** a few seconds of play must leave the ground's pictures alone. Test save v0.1.41 kept.
