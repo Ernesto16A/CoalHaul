@@ -4,6 +4,25 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.40 · 1 Dec 2026
+- **The lumberyard runs on water and power, and starts with no trees.**
+  - A newly finished lumberyard has 21 empty planting spots (small dug holes) on its back wall. The wall upgrades lay out empty spots too ("Lay out the east wall", same price). Lumberyards already built in older saves keep their trees.
+  - **Planting a tree** takes a sapling from a bag of saplings on the building's floor, **1 L of water** from the lumberyard's new tank container and **1 coal** burnt at the power plant that feeds the yard. The yard is fed like the other buildings: a wall touching the plant's yard, with the plant's levers on. If any of the three is missing, the spot waits.
+  - Once planted, a tree grows by itself: young the next day, grown the day after.
+  - The tank container stands just right of the right-hand gate as you drive in, away from the building.
+  - The lumberyard window shows grown, growing, stump and empty-spot counts, the water in its tank and which power plant feeds it.
+  - Empty spots, planting and growth are saved and shared.
+- **Chainsaw: hold the click.** Felling a tree or cutting a log only goes on while the mouse button (or finger) stays down. If you let go, the cut stops and nothing falls. You can't walk while the chainsaw is cutting.
+- **No getting out of a moving vehicle.** While it moves, neither the driver nor a passenger can get out or change seats, and no seats show when you hover over it. Stopped, your own vehicle's seats show as before. While you sit in a vehicle, other vehicles' seats never show.
+- **The clock:** 1 real second is 1 game minute, by night too. The night now takes 9 minutes (it took 5), so a game day lasts 24 minutes.
+- **The water pump lies on 2 item slots of a flatbed**, like a traffic barrier, and comes off whole. A pump from an older save lying on one slot comes off without taking the item next to it.
+- **Construction:** the sawmill needs 24 logs (was 10) and now also 25 t of sand. The crusher needs 12 logs (was 20).
+- **Lumberyard site tracks:** a lumberyard under construction now has its worn tracks, from each gate round behind the building onto the grate.
+- **Fixes:**
+  - A coal mine, and the car wash, now use the last drops of water, so an empty tank is really empty.
+  - Tank gauges show empty below half a litre. They used to show a sliver for a few drops.
+- **Check:** new checks for each of these. When a check now fails with an error, the report shows where it happened. Test save v0.1.40 kept.
+
 ## 0.1.39 · 1 Dec 2026
 - **The game draws much less.** Vehicle and trailer shadows used to be rebuilt from scratch every frame for everything on screen. That took most of each frame and could make other tabs stutter (a YouTube video, for example). Now each shadow is made once into a small picture and reused. It is made again only when that thing turns or changes, or when you zoom or turn the view. In the test scene the shadows went from about 20 ms a frame to about 0.2 ms, and the whole picture near the coal mine from about 20 ms to about 3 ms. Shadows look the same, except that where two vehicles' shadows overlap, the overlap is now a little darker.
 - **The yards' tank containers stand by the entrance:** against the gate wall, on your right as you drive in, about a tile clear of the gate's pillar. This applies to every yard with one; the fuel station keeps its tank in its water bay. **The yard's storage sign moved to the left of the gate** to make room. In older saves, a tank still in its old corner, and a sign still in its old spot, move to the new places.
