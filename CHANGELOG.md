@@ -4,6 +4,18 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.39 · 1 Dec 2026
+- **The game draws much less.** Vehicle and trailer shadows used to be rebuilt from scratch every frame for everything on screen. That took most of each frame and could make other tabs stutter (a YouTube video, for example). Now each shadow is made once into a small picture and reused. It is made again only when that thing turns or changes, or when you zoom or turn the view. In the test scene the shadows went from about 20 ms a frame to about 0.2 ms, and the whole picture near the coal mine from about 20 ms to about 3 ms. Shadows look the same, except that where two vehicles' shadows overlap, the overlap is now a little darker.
+- **The yards' tank containers stand by the entrance:** against the gate wall, on your right as you drive in, about a tile clear of the gate's pillar. This applies to every yard with one; the fuel station keeps its tank in its water bay. **The yard's storage sign moved to the left of the gate** to make room. In older saves, a tank still in its old corner, and a sign still in its old spot, move to the new places.
+- **Dirt builds up three times more slowly again:** fully dirty after 540 squares off the road (was 180) and 8,100 on it (was 2,700). It looks as strong as before, but the mud spots keep to the sides by the wheels instead of covering roofs and windscreens.
+- **Finances:**
+  - **Shop:** the crane truck costs €3,500 (was €1,800) and the forklift €400 (was €250). Containers are priced like the trailers of the same size: bulk €200 / 350 / 650, tank €250 / 450 / 850, shipping €150 / 300 / 550 (they were €3,000 to €10,500).
+  - **Unchanged:** the dump truck, the semi, the other vehicles, trailers, items, attachments and fuel tanks.
+  - **Rewards:** coal €10/t and logs €20 stay. Rock now pays €12/t (was €10), iron ore €14/t (was €10), sand and gravel €16/t (was €15), and a pallet of planks €100 (was €60, less than the 4 logs it takes). The crusher still buys rock at €15/t. The foundry window and the power plant hint read these prices.
+  - **Water bill:** €0.10 a litre (was €0.05); the tap shuts at an unpaid bill of €150 (was €100). Fuel stays €2.50 a litre, and water and fuel use are unchanged.
+  - **Garage:** a full repair costs 25% of the vehicle's price (was 30%). Towing one home costs €50 plus 5% of its price, about €70 for a pickup and €225 for a crane truck (it was €100 flat).
+- **Check:** new checks for the shadow pictures being reused, the tank and sign places at every yard, and moving old ones. Test save v0.1.39 kept.
+
 ## 0.1.38 · 1 Dec 2026
 - **New start.** A new player starts with a **flatbed pickup** (with a hitch) stored in the garage and **no trailer**. Behind the house stand a **small bulk container** and a **small tank container**, one on each side of the garage crane's foot, right under the circle its hook swings on. The 2 short hoses and the water pump are still on the house floor. Joining players get the same. The first goals' hints now explain lifting the tank container onto the flatbed with the garage crane and filling it at the tap (150 L).
 - **The garage crane.** A small slewing crane stands on a 2 x 2 concrete foot behind the house, in the back wall's left-hand corner (the tap is in the right-hand one). The foot is solid.
