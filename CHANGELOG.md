@@ -4,6 +4,30 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.38 · 1 Dec 2026
+- **New start.** A new player starts with a **flatbed pickup** (with a hitch) stored in the garage and **no trailer**. Behind the house stand a **small bulk container** and a **small tank container**, one on each side of the garage crane's foot, right under the circle its hook swings on. The 2 short hoses and the water pump are still on the house floor. Joining players get the same. The first goals' hints now explain lifting the tank container onto the flatbed with the garage crane and filling it at the tap (150 L).
+- **The garage crane.** A small slewing crane stands on a 2 x 2 concrete foot behind the house, in the back wall's left-hand corner (the tap is in the right-hand one). The foot is solid.
+  - **Boom:** a fixed 4 squares. It does not slide out.
+  - **Cables:** they stay on the hook for good. It lifts what the crane truck's cables lift: vehicles, trailers, containers and attachments.
+  - **Controls:** a **CRANE pad** inside the house, in that corner, 1 tile from the walls. Step on it and you work the crane: A / D swing, Q / E turn the load, Space lifts or sets down, V picks what hangs on the hook. The camera follows the hook. A click or Esc steps you off.
+  - It runs off the garage's power, so it uses no fuel. Every garage has its own.
+  - **Not yet:** its turn is not saved, something hanging on it when you save is left where it hung, and in multiplayer other players may not see it swing.
+- **Bulk containers in 3 sizes:** small (5 t, 1 place), normal (10 t, 2 places) and large (20 t, 4 places), at €3,000, €5,000 and €9,000. Each is an open-top bin in a container frame, and you can see the load in it. It takes coal, rock, ore, sand or gravel while it hangs on a crane's hook, and now **also while it sits on a flatbed**: load it under a pipe or unload it on a pad with Space, like a truck bed (V selects it).
+- **Shipping containers take no bulk any more.** They are for pallets, crates and items, which comes later; for now they hold nothing. In an older save, a shipping container with bulk cargo in it becomes the bulk container of its size, keeping its load.
+- **Bag of saplings** (Items, €125, one hand). It holds 25 saplings.
+  - A felled lumberyard tree now stays a stump until it is planted. Set a bag down on the floor of that lumberyard's building: every stump there is planted from it, one sapling each, and grows back over 2 days. An empty bag is thrown away.
+  - A bag in another lumberyard, on the ground outside or in a crate does nothing. Plantings are saved and shared.
+  - In older saves, lumberyard stumps still waiting need saplings too. Trees outside lumberyards grow back on their own, as before.
+- **Lumberyard trees fit the squares.** Each trunk stands in the middle of a square, one every 2 squares along the wall, 1.5 squares in from it. There are 7 trees per plot (was 4): 21 on the back wall, 63 when fully upgraded. The crowns are smaller and just touch. A felled tree's log lies on whole squares.
+- **Every log is one thickness:** the width it has when 3 short logs lie side by side on a log trailer. This goes for short and long logs, loose, held or loaded. Before, a loose log was about half again as thick. A tree's trunk and its stump are that thick too.
+- **The lumberyard is a construction site again.** A new one, or one placed again, needs 50 t of coal and 50 t of rock, tipped on a standard 16 x 4 grate behind the building. Until it is finished it has no trees or plots and its room is shut. Lumberyards already built in older saves stay built.
+- **Control pads moved.** In every building but the shop, the control pad is now on your right as you come in, with 1 empty tile between it and the front wall and 1 between it and the right-hand wall. This includes the garage house and the fuel station. Anything lying where a pad now is gets moved to the nearest free tile.
+- **The crane truck's boom and top get dirty** with the truck. Before, only the truck under them did.
+- **The log grab (the 3-clamp claw) hangs across the boom** when the crane truck attaches it. Turn it with Q / E as before.
+- **The sawmill has no storage sign any more**; older saves lose it. A bar sign you bought and set up there stays.
+- **Fix:** the Load bar on the dashboard now fills with sand, gravel and copper ore too.
+- **Check:** new checks for each of these. The new-game check also confirms the flatbed pickup and the two containers. Test save v0.1.38 kept.
+
 ## 0.1.37 · 1 Dec 2026
 - **Hoses come off with one right-click.** Taking a hose off the tap used to need up to four right-clicks: the tap, the end, the tap again to coil it, then the tap once more. Now **one right-click puts the whole hose in your hands**, from wherever you point:
   - **Tap hose:** right-click the tap (also while the hose is filling a tank, or while you hold its end), the end on the tank's hatch, the end lying on the ground, or **the hose itself**.

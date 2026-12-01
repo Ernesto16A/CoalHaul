@@ -55,9 +55,10 @@ async def main():
         await pg.click('#colok')   # the colour window: select, then Confirm
         await pg.wait_for_timeout(1500)
         # a new game starts on an empty map: only the player's garage, somewhere near the middle, and no roads (decided 19 Nov)
-        st = await pg.evaluate("()=>({b:NETX.units.filter(([k])=>!isGone(k)).map(([k,U])=>k+' '+U.c0+','+U.r0),roads:RC.size+WT.size+WD.size,kit:GI.filter(i=>i.rm===garageB.id).map(i=>i.type).sort().join(','),tap:garageB.hose||'',inh:!!IN&&IN.o.n==='garage'})")
+        st = await pg.evaluate("()=>({b:NETX.units.filter(([k])=>!isGone(k)).map(([k,U])=>k+' '+U.c0+','+U.r0),roads:RC.size+WT.size+WD.size,kit:GI.filter(i=>i.rm===garageB.id).map(i=>i.type).sort().join(','),tap:garageB.hose||'',inh:!!IN&&IN.o.n==='garage',pk:Object.values(veh).filter(v=>v.starter).map(v=>v.bed).join(','),tr:Object.values(trl).map(t=>t.kind+(t.out?'':'(stored)')).sort().join(',')})")
         # and the player in the house, with 2 short hoses and a water pump on its floor, and no hose on the tap (decided 25 Nov)
-        start_ok = len(st['b']) == 1 and st['b'][0].startswith('garage ') and st['roads'] == 0 and st['kit'] == 'hoses,hoses,pump' and not st['tap'] and st['inh']
+        # a flatbed pickup and no trailer; a small bulk container and a small tank container behind the house, by the garage crane (decided 1 Dec)
+        start_ok = len(st['b']) == 1 and st['b'][0].startswith('garage ') and st['roads'] == 0 and st['kit'] == 'hoses,hoses,pump' and not st['tap'] and st['inh'] and st['pk'] == 'flat' and st['tr'] == 'ctbs,ctqs'
         res = await pg.evaluate("async()=>{const R=await runChecks({restore:false});const L=chkLines(R);return {ver:R.ver,sum:L.sum,fails:L.fails,ok:L.ok,groups:R.groups}}")
         print('Coal Haul v%s check' % res['ver'])
         for g, v in res['groups'].items():
@@ -67,7 +68,7 @@ async def main():
             print('  ✗ ' + f)
         for e in errs:
             print('  ✗ page error: ' + e)
-        print('  %s start     new game: %s, %d road tiles; in the house: %s; on the tap: %s' % ('✓' if start_ok else '✗', ', '.join(st['b']) or 'nothing', st['roads'], st['kit'] or 'nothing', st['tap'] or 'nothing'))
+        print('  %s start     new game: %s, %d road tiles; in the house: %s; on the tap: %s; pickup bed: %s; trailers / containers: %s' % ('✓' if start_ok else '✗', ', '.join(st['b']) or 'nothing', st['roads'], st['kit'] or 'nothing', st['tap'] or 'nothing', st['pk'] or 'none', st['tr'] or 'none'))
         ok = res['ok'] and not errs and start_ok
         if '--keep-save' in sys.argv:
             # a save of this version, every building built: later versions must still load it
