@@ -772,7 +772,7 @@ const TKINDS={
  dump:{n:'Dump truck',ax:1.6,wb:3.6,maxst:70*Math.PI/180,vmax:6,acc:5,b0:-1.4,b1:4.6,cab0:2.9,flat:2,hx:-1.7,cap:12,trl:'medium',tl:['small','medium','dolly'],cost:700,fuel:8,burn:.8},
  forklift:{n:'Forklift',ax:0,wb:1.6,maxst:80*Math.PI/180,vmax:3.5,acc:4,b0:-1.9,b1:.6,cab0:-1.4,hx:-2.2,hw:.8,solo:1,rear:1,cap:0,trl:'small',tl:['dolly','small'],cost:400,fuel:15,burn:.25},   // origin on the front (drive) axle; the rear wheels steer, so the tail swings out
  crane:{n:'Crane truck',ax:1.6,wb:3.6,maxst:65*Math.PI/180,vmax:5,acc:4,b0:-1.4,b1:4.6,cab0:2.9,hx:-2.15,cap:0,trl:'medium',tl:['small','medium','dolly'],cost:3500,fuel:8,burn:.9},   // a telescopic crane on the dump truck's chassis: 4 feet hold it steady, the crane is worked from its own cab at the back
- carrier:{n:'Container carrier',ax:0,wb:7.2,maxst:32*Math.PI/180,vmax:5,acc:3.2,b0:-4.6,b1:4.6,cab0:3,hx:-4.8,hw:1.1,zh:12,cap:0,trl:'small',tl:[],cost:2800,fuel:20,burn:1,carrier:1},   // a straddle carrier (0.1.44): two long legs on 4 wheels each side and a frame high over them, so it drives over a container and lifts it from underneath with its arm (the spreader). No hitch. C: work mode (sides slid out, room for a container between the legs) or transport mode (sides in, narrower and faster). V: which wheels steer. Q / E: the arm goes down / up. The origin is the middle of the carrier
+ carrier:{n:'Container carrier',ax:0,wb:7.2,maxst:32*Math.PI/180,vmax:10/KMH,acc:2,offroad:1,b0:-4.6,b1:4.6,cab0:3,hx:-4.8,hw:1.1,zh:12,cap:0,trl:'small',tl:[],cost:2800,fuel:20,burn:1,carrier:1},   // a straddle carrier (0.1.44): two long legs on 4 wheels each side and a frame high over them, so it drives over a container and lifts it from underneath with its arm (the spreader). No hitch, one engine only. Very slow (user, 2 Dec): 10 km/h in transport mode, 5 km/h in work mode, on the road or off it; for long ways it rides a long semi ramp trailer. C: work mode (sides slid out, room for a container between the legs) or transport mode (sides in, narrower and faster). V: which wheels steer. Q / E: the arm goes down / up. The origin is the middle of the carrier
  tractorS:{n:'Small tractor',ts:.8,ax:.8,wb:1.44,maxst:58*Math.PI/180,vmax:4.4,acc:5.5,b0:-.92,b1:1.8,cab0:.48,hx:-1.24,hw:.84,zh:6,cap:0,trl:'small',tl:['small','dolly'],cost:600,fuel:8,burn:.45,offroad:1},
  tractor:{n:'Big tractor',ts:1,ax:1,wb:2.3,maxst:55*Math.PI/180,vmax:4.6,acc:5,b0:-1.15,b1:3.05,cab0:.6,hx:-1.55,hw:1.05,zh:7,cap:0,trl:'medium',tl:['small','medium','dolly'],cost:900,fuel:10,burn:.6,offroad:1},   // farm and forest tractors (0.1.31): two sizes since 0.1.32 (the large one is gone; one in an older save becomes a big tractor). The big one is the classic (big rear wheels, one seat in a cab over them, a long bonnet), the small one a compact with a small cab and a short bonnet. Slow; off the road they keep their speed and burn no more fuel (offroad). A tractor takes one hitch at a time (user, 26 Nov): the hitch item put on by hand (for trailers) or the skidding hitch (for long logs); it comes with neither
  semi:{n:'Semi truck',ax:1.3,wb:2.7,maxst:70*Math.PI/180,vmax:6,acc:4.5,b0:-1,b1:3.6,cab0:1.5,hx:0,cap:0,trl:'semi',tl:['semi','medium','small'],cost:1200,fuel:20,burn:1.1},
@@ -928,7 +928,7 @@ const rigRear=v=>{const ch=chainOf(v);if(!ch.length)return 0;const l=ch[ch.lengt
 function rampCorr(v,x,y,a,t,pz){if(!t.out||t.ld||!TRL[t.kind].ramp||(t.rp||0)<RAMPDOWN||!fitsDeck(v,t))return false;
  if(v.tr)return !!rigInfo(v,x,y,a,t,pz);
  const d=TRL[t.kind],l=loc(x,y,t.x,t.y,t.b),f=lineUp(v,a,t,l[1]);if(!f)return false;const e=ext(v,f);return l[0]+e[1]*S<(d.co-d.hw+2.0)*S&&l[0]+e[1]*S>(d.co-d.hw-d.rl-1)*S}
-function tryBoard(v){if(v.on)return;
+function tryBoard(v){if(v.on)return;if(v.kind==='carrier'&&(v.cwOn||v.cw>0))return;   // the carrier rides a ramp trailer only in transport mode, its sides in
  for(const t of Object.values(trl)){if(!t.out||t.ld||!TRL[t.kind].ramp||(t.rp||0)<RAMPDOWN||!fitsDeck(v,t))continue;
   let len=null;if(v.tr){const ri=rigInfo(v,v.x,v.y,v.a,t,null);if(!ri)continue;len=ri.len}
   if(!roomV(t,v,len))continue;
@@ -937,7 +937,7 @@ function tryBoard(v){if(v.on)return;
 function deckDrive(dt,thr){const v=T,o=v.on,t=o.t,d=TRL[t.kind],e=ext(v,o.f);
  v.v+=thr*(thr*v.v<0?KD.acc*2:KD.acc)*dt;if(!thr)v.v-=Math.sign(v.v)*Math.min(Math.abs(v.v),5*dt);
  if(K.brake)v.v-=Math.sign(v.v)*Math.min(Math.abs(v.v),10*dt);
- v.v=Math.max(-2,Math.min(2.5,v.v));v.st=0;
+ v.v=Math.max(-2,Math.min(2.5,v.v));if(KD.carrier)v.v=Math.max(-KD.vmax,Math.min(KD.vmax,v.v));v.st=0;
  o.lx+=o.f*v.v*SPX*VM*dt;let hi=(d.co+d.hw-Math.max(e[1],o.f<0&&v.tr?-rigRear(v)/S:e[1]))*S,lo=t.rp>=RAMPDOWN?-1e9:(d.co-d.hw)*S-Math.min(e[0]*S,o.f>0?rigRear(v):0);
  for(const x of tier0(t,v)){const q=spanOf(x),mid=o.lx+(e[0]+e[1])/2*S;if((q[0]+q[1])/2>mid)hi=Math.min(hi,q[0]-e[1]*S+under(v,x));else lo=Math.max(lo,q[1]-e[0]*S-under(v,x))}   /* the other things on the deck are in the way */
  if(o.lx>hi){o.lx=hi;v.v=0}
@@ -1188,7 +1188,7 @@ function cfgView(){const isT=cfg.t=='t',d=isT?TRL[cfg.k]:TKINDS[cfg.k],bt=(a,k,t
  let h=`<div class='tabs'>${bt('cback','',cfg.fs===7?'‹ Back to the crusher shop':cfg.fs===6?'‹ Back to the iron mine shop':cfg.fs===5?'‹ Back to the coal mine shop':cfg.fs===4?'‹ Back to the quarry shop':cfg.fs===3?'‹ Back to the sawmill shop':cfg.fs===2?'‹ Back to the lumberyard shop':cfg.fs?'‹ Back to the fuel station':'‹ Back to the shop')}</div>`;
  h+=`<div class='r'><img src='${icon(cfg.k,isT,cfg.col,cfg.bed,cfg.bcol,cfg.nose)}' alt=''><span><b>${isT?(cfg.fs?d.n:cfg.g=='dolly'?d.n:VARN[cfg.k]+' '+GNAME[cfg.g].toLowerCase()):d.n}</b><small>${isT?trInfo(d):bedTxt(d,cfg.bed)+' · '+'XS fuel tank, half full · '+tlTxt(d)}</small></span></div>`;
  if(!cfg.fs&&isT&&TGROUPS[cfg.g].length>1)h+=`<div class='r'><span><b>${cfg.g=='dolly'?'Axles':'Size'}</b><small>${cfg.g=='dolly'?'A dolly carries a semi trailer on its turntable, so a dump truck, a forklift or another semi trailer can tow it. The double-axle one is longer and steadier.':'Small trailers go behind any vehicle with a hitch, medium ones behind a dump truck or semi, semi trailers on a semi truck\'s saddle (or a dolly)'}</small></span></div><div class='tabs'>${TGROUPS[cfg.g].map(k=>bt('cvar',k,VARN[k]+' · €'+TRL[k].cost,cfg.k==k)).join('')}</div>`;
- if(!isT&&cfg.k!=='forklift'){const K=kdOf(cfg.k,cfg.eng,cfg.nose);h+=`<div class='r'><span><b>Engine</b><small>${hpOf(cfg.k,cfg.eng)} hp: top speed ${(K.vmax*KMH).toFixed(0)} km/h, pull ${K.acc.toFixed(1)}, uses ${(ECO[cfg.k]*K.burn/TKINDS[cfg.k].burn).toFixed(1)} L/100 km</small></span></div><div class='tabs'>${ENG.map((e,i)=>bt('ceng',i,hpOf(cfg.k,i)+' hp · €'+priceOf(cfg.k,i,cfg.nose,cfg.tank),(cfg.eng||0)==i)).join('')}</div>`}
+ if(!isT&&cfg.k!=='forklift'&&cfg.k!=='carrier'){const K=kdOf(cfg.k,cfg.eng,cfg.nose);h+=`<div class='r'><span><b>Engine</b><small>${hpOf(cfg.k,cfg.eng)} hp: top speed ${(K.vmax*KMH).toFixed(0)} km/h, pull ${K.acc.toFixed(1)}, uses ${(ECO[cfg.k]*K.burn/TKINDS[cfg.k].burn).toFixed(1)} L/100 km</small></span></div><div class='tabs'>${ENG.map((e,i)=>bt('ceng',i,hpOf(cfg.k,i)+' hp · €'+priceOf(cfg.k,i,cfg.nose,cfg.tank),(cfg.eng||0)==i)).join('')}</div>`}
  if(!isT){const mx=TMAX[cfg.k]||'xl';h+=`<div class='r'><span><b>Fuel tank</b><small>Comes with an XS tank (5 L), half full. It takes a tank up to ${mx.toUpperCase()} (${TANKS[mx].L} L): buy a bigger one in the shop (Items) and click the vehicle with it in hand to swap it (the old tank comes off empty).</small></span></div>`}
  if(!isT&&hasNose(cfg.k))h+=`<div class='r'><span><b>Cab</b><small>Long nose: a bonnet ahead of the cab (${NOSE} units longer)</small></span></div><div class='tabs'>${bt('cnose',0,'Cab-over · €'+priceOf(cfg.k,cfg.eng,0,cfg.tank),!cfg.nose)}${bt('cnose',1,'Long nose · €'+priceOf(cfg.k,cfg.eng,1,cfg.tank),!!cfg.nose)}</div>`;
  if(!isT&&cfg.k=='dump')h+=`<div class='r'><span><b>Bed</b><small>Cargo bed: ${d.cap} t of cargo. Log bed: 6 logs. Flatbed: 2 pallets, or 8 crates / items. Liquid tank: ${d.cap*20} L of water, milk or another liquid. Ramp bed: carries a small car, a pickup, a forklift or an ATV.</small></span></div><div class='tabs'>${bt('cbed','coal','Cargo bed',cfg.bed=='coal')}${bt('cbed','logs','Log bed',cfg.bed=='logs')}${bt('cbed','flat','Flatbed',cfg.bed=='flat')}${bt('cbed','liquid','Liquid tank',cfg.bed=='liquid')}${bt('cbed','ramp','Ramp bed',cfg.bed=='ramp')}</div>`;
@@ -1225,7 +1225,7 @@ function custView(o){const isT=!(o.kind in TKINDS),d=isT?TRL[o.kind]:KOF(o),bt=(
  let h=`<div class='tabs'>${bt('cback2','','‹ Back to the list')}</div>`;
  h+=`<div class='r'><img src='${icon(o.kind,isT,o.color,isT?undefined:D.bed==='coal'&&o.kind==='pickup'?null:D.bed||o.bed,o.bedColor)}' alt=''><span><b>${o.name}</b><small>${isT?trInfo(d):bedTxt(d,o.bed)+' · '+o.fuel.toFixed(1)+' / '+KOF(o).fuel+' L fuel'}</small></span></div>`;
  if(!isT){
-  if(o.kind!=='forklift'){const K=kdOf(o.kind,D.eng,D.nose,D.tank);h+=hd('Engine',hpOf(o.kind,D.eng)+' hp: top speed '+(K.vmax*KMH).toFixed(0)+' km/h, pull '+K.acc.toFixed(1)+', uses '+(ECO[o.kind]*K.burn/TKINDS[o.kind].burn).toFixed(1)+' L/100 km')+tab(ENG.map((e,i)=>bt('pset','eng:'+i,hpOf(o.kind,i)+' hp'+(i===(o.eng||0)?' · now':' · €'+engCost(o.kind,i)),D.eng===i)).join(''))}
+  if(o.kind!=='forklift'&&o.kind!=='carrier'){const K=kdOf(o.kind,D.eng,D.nose,D.tank);h+=hd('Engine',hpOf(o.kind,D.eng)+' hp: top speed '+(K.vmax*KMH).toFixed(0)+' km/h, pull '+K.acc.toFixed(1)+', uses '+(ECO[o.kind]*K.burn/TKINDS[o.kind].burn).toFixed(1)+' L/100 km')+tab(ENG.map((e,i)=>bt('pset','eng:'+i,hpOf(o.kind,i)+' hp'+(i===(o.eng||0)?' · now':' · €'+engCost(o.kind,i)),D.eng===i)).join(''))}
   {const hp=hlth(o),c=repCost(o);h+=hd('Health',hp.toFixed(0)+'%'+(hp<=0?' · broken down':'')+(hp<100?' · a repair brings it back to 100% at once':' · as new'))+(hp<100?tab(bt('repair',o.id,'Repair · €'+c,false,cash<c?'opacity:.5':'')):'')}
   if(hasNose(o.kind))h+=hd('Cab','Long nose: a bonnet ahead of the cab ('+NOSE+' units longer)')+tab([0,1].map(n=>bt('pset','nose:'+n,(n?'Long nose':'Cab-over')+(!!n===!!o.nose?' · now':' · €'+(n?noseCost(o.kind):0)),D.nose===!!n)).join(''));
   /* the bed is not changed here */
@@ -1790,7 +1790,7 @@ const ccFits=(v,cw)=>{const c0=v.cw,T0=T,K0=KD;v.cw=cw;KOF(v).hw=ccHW(v);T=v;KD=
 // C: work mode (sides out: room for a container, slower) or transport mode (sides in: narrower, faster, the arm locked up)
 function ccMode(){const v=T;if(Math.abs(v.v)>.3)return flash('Stop the carrier first.');if((v.sp||0)>0)return flash('Wait: the arm is down.');
  if(v.cwOn){if(ccHeld(v))return flash('Set the container down first: in transport mode the sides are in and there is no room for it.');if(!ccFits(v,0))return flash('Something is between the legs: the sides cannot slide in.');v.cwOn=false;return flash('Transport mode: the sides slide in. Narrower and faster; the arm stays up.')}
- if(!ccFits(v,1))return flash('No room to slide the sides out here: move to open ground.');v.cwOn=true;flash('Work mode: the sides slide out. Drive over a container, set the arm to its length (Q stretches, E draws in), then Space.')}
+ if(v.on)return flash('Not on a trailer: drive it off first.');if(!ccFits(v,1))return flash('No room to slide the sides out here: move to open ground.');v.cwOn=true;flash('Work mode: the sides slide out. Drive over a container, set the arm to its length (Q stretches, E draws in), then Space.')}
 // V: which wheels steer
 function ccSteer(){const v=T;v.sm=((v.sm||0)+1)%3;flash('Steering: '+CCSM[v.sm]+[' (front and rear wheels turn opposite ways: the tightest turn)',' (the front wheels steer)',' (the rear wheels steer: the back swings out)'][v.sm]+'. V changes it.')}
 // where the container on the arm would land, square on the grid as every container on the ground lies; null when it would go on a flatbed
@@ -1811,7 +1811,7 @@ function ccBottom(v){const t=ccHeld(v);
  if(!ccFitsArm(v,u))return flash('The arm is not the length of that container.');u.onF=null;u.fk=v;sfx('click');flash('Locked on: '+entName(u)+'.')}
 function ccTick(v,dt){const k=KOF(v);if(v.cw===undefined)v.cw=v.cwOn?1:0;if(!CCLEN.includes(v.spL))v.spL=2;   // a new carrier's arm is set for a medium container
  const tg=v.cwOn?1:0;if(v.cw!==tg)v.cw=tg>v.cw?Math.min(1,v.cw+CCSLIDE*dt):Math.max(0,v.cw-CCSLIDE*dt);
- k.hw=ccHW(v);if(k._v0===undefined)k._v0=k.vmax;k.vmax=k._v0*(v.cwOn||v.cw>0?.6:1);   // in work mode it goes at 60% of its top speed
+ k.hw=ccHW(v);if(k._v0===undefined)k._v0=k.vmax;k.vmax=k._v0*(v.cwOn||v.cw>0?.5:1);   // in work mode it goes at half its top speed (5 km/h)
  if(P.driving&&T===v&&v.out){const q=!!K.cq,e=!!K.ce,dq=q&&!v._kq,de=e&&!v._ke;v._kq=q;v._ke=e;   // a press of Q stretches the arm to the next container size, E draws it in to the one before
   if(dq||de){if(!ccWork(v))flash(v.cwOn?'Wait: the sides are sliding out.':'The arm works in work mode only: C slides the sides out.');else if(ccHeld(v))flash('Set the container down first: the arm holds it.');else if((v.sph||0)!==0||(v.sp||0)>0)flash('Wait: the arm is down.');
    else{const i=Math.max(0,CCLEN.indexOf(v.spL||2)),j=Math.max(0,Math.min(CCLEN.length-1,i+(dq?1:-1)));if(j===i)flash('The arm is '+(dq?'stretched out':'drawn in')+' all the way ('+CCLN[i]+').');else{v.spL=CCLEN[j];flash('Arm: '+CCLN[j]+' container ('+CCLEN[j]*2+' long).')}}}}
@@ -1860,7 +1860,7 @@ const hangSelEnt=()=>{const v=P.pass;if(!(v&&v.kind==='crane'&&P.seatSd===CSEAT)
 let ccSig='';
 function ccPanel(v){const t=ccHeld(v),sp=v.sp||0,mo=v.cwOn?(v.cw>=1?'Work':'Sides going out…'):(v.cw>0?'Sides going in…':'Transport'),arm=ccLenN(v.spL||2)+(!ccWork(v)?', locked up':(v.sph||0)>0?', going down':(v.sph||0)<0||sp>0?', coming up':', up'),ld=t?entName(t)+(TRL[t.kind].bulk?' · '+(t.cargo&&t.cargo.amt>.005?t.cargo.amt.toFixed(1)+' / '+TRL[t.kind].bulk+' t':'empty'):''):'nothing',sg=[mo,v.sm||0,arm,ld].join('|');if(sg===ccSig)return;ccSig=sg;hangSig='';
  const row=(k,x,h)=>`<div style="margin-top:3px;padding:3px 7px;border-radius:6px;font-size:12px;color:#fff;background:#2b3642;border:1px solid #33414f">${k} <b>${x}</b> <small style="opacity:.65">${h}</small></div>`;
- $('chang').innerHTML='<div class="vr" style="margin-top:8px">Container carrier</div>'+row('Mode',mo,'C')+row('Steering',CCSM[v.sm||0],'V')+row('Arm',arm,'Q stretch · E draw in · Space lift / set down')+row('Holds',ld,'')}
+ $('chang').innerHTML='<div class="vr" style="margin-top:8px">Container carrier</div>'+row('Mode',mo,'C')+row('Steering',CCSM[v.sm||0],'V')+row('Arm',arm,'Q / E · Space')+row('Holds',ld,'')}
 function craneSelect(){const v=P.pass;if(!(v.ft>=1&&v.ftOn))return flash('Put the feet down first: Space from the truck cab.');const h=hangList(v);if(!h.length)return flash('Nothing hangs on the hook.');if(h.length===1)return flash('Only one thing on the hook: '+h[0].n+'.');
  v.csel=(hangSel(v,h)+1)%h.length;const s=h[v.csel];flash('Selected: '+s.n+(s.k==='tool'?' (C takes it off)':' (C sets it down)'))}
 let hangSig='';
@@ -2480,7 +2480,7 @@ function step(dt){
   const OFFR=rigOff()&&!KD.offroad?OFFSP:1;   // off the road: half the speed, twice the fuel (OFFSP, OFFFUEL)
   v.v+=thr*(thr*v.v<0?KD.acc*2:KD.acc)*dt;if(!thr)v.v-=Math.sign(v.v)*Math.min(Math.abs(v.v),5*dt);
   if(K.brake)v.v-=Math.sign(v.v)*Math.min(Math.abs(v.v),10*dt);
-  v.v=Math.max(-3,Math.min(KD.vmax,v.v));
+  v.v=Math.max(-3,Math.min(KD.vmax,v.v));if(KD.carrier)v.v=Math.max(-KD.vmax,v.v);   // the carrier is as slow backing up
   if(OFFR<1){const c=(v.v>0?KD.vmax:3)*OFFR;if(Math.abs(v.v)>c)v.v-=Math.sign(v.v)*Math.min(Math.abs(v.v)-c,12*dt)}   // leaving the road: eased down to the off-road top speed, then held there
   if(pin||v.fuel<=0||broke(v))v.v=0;
   {const tn=Math.abs(v.st)/KD.maxst,cap=(v.v>0?KD.vmax:3)*OFFR*(1-TURNBRAKE*tn);if(Math.abs(v.v)>cap)v.v-=Math.sign(v.v)*Math.min(Math.abs(v.v)-cap,(2+4*tn)*dt)}
@@ -5081,6 +5081,12 @@ async function runChecks(opt){opt=opt||{};const dry=!!opt.dry,full=dry||opt.full
   t('carrier','the sides do not slide in with a container on the arm or between the legs; with no room they do not slide out',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';chkRun(.1);const c=ccCont(L,'ctr',v.x,v.y,0);v.x=c.x;v.y=c.y;
     couple();if(!v.cwOn)return'the sides went in over a container';ccLen(v,2);ccArm();if(ccHeld(v)!==c)return'did not lift it';couple();if(!v.cwOn)return'the sides went in with a container on the arm';
     ccArm();v.x+=12*S;v.cwOn=false;v.cw=0;const w=addTrl('ctr');L.push(w);w.out=true;w.x=v.x;w.y=v.y+1.9*S;w.b=0;w.hx=w.x;w.hy=w.y;couple();if(v.cwOn)return'the sides slid out into a container beside it';return true}finally{ccEnd(k0,L)}});
+  t('carrier','very slow, with one engine: 10 km/h in transport mode, 5 km/h in work mode, backing up too, on the road or off it; it drives up a long semi ramp trailer in transport mode, not in work mode',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';v.cwOn=false;v.cw=0;if(!TKINDS.carrier.offroad)return'it slows down off the road';
+    const top=k=>{let m=0;K[k]=1;for(let i=0;i<150;i++){step(1/30);m=Math.max(m,Math.abs(v.v))}K[k]=0;K.brake=1;chkRun(1);K.brake=0;return Math.round(m*KMH*10)/10};
+    const a=top('up'),b=top('down');if(a!==10||b!==10)return'transport mode: '+a+' km/h ahead, '+b+' backing up';couple();chkRun(2);const c=top('up');if(c!==5)return'work mode: '+c+' km/h';couple();chkRun(2);
+    {const c0=cfg;cfg={t:'v',k:'carrier',bed:null,col:myCol(),bcol:myCol(),eng:0,tank:'xs'};try{if(/data-a='ceng'/.test(cfgView()))return'the shop offers other engines'}finally{cfg=c0}}
+    const t=addTrl('xr');L.push(t);t.out=true;t.b=0;const d=TRL.xr,go=w=>{v.cwOn=w;v.cw=w?1:0;v.v=0;v.on=null;v.a=0;t.x=v.x+(-(d.co-d.hw-d.rl)+4.6+1)*S;t.y=v.y;t.hx=t.x+d.bar*S;t.hy=t.y;t.ramp=true;t.rp=1;K.up=1;for(let i=0;i<400&&!v.on;i++)step(1/30);K.up=0;return!!(v.on&&v.on.t===t)};
+    if(go(true))return'it drove up the ramp in work mode';if(!go(false))return'it did not drive up the ramp in transport mode';return true}finally{if(T&&T.on)T.on=null;ccEnd(k0,L)}});
   t('carrier','the save keeps its mode, steering, arm and the container on the arm',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';const c=ccCont(L,'ctr',v.x,v.y,0);c.fk=v;v.sm=2;v.sp=.4;v.spL=2;
     const d=JSON.parse(JSON.stringify(gameSave())),r=(d.e||[]).find(r=>r.k==='v'&&r.id===v.id),q=(d.e||[]).find(r=>r.k==='t'&&r.id===c.id);if(!r||!r.cc)return'no carrier state in the save';if(r.cc.o!==1||r.cc.m!==2||r.cc.p!==.4||r.cc.l!==2)return'wrong state saved: '+JSON.stringify(r.cc);if(!q||q.hg!==v.id)return'the container on the arm is not in the save';return true}finally{ccEnd(k0,L)}});
  }
