@@ -5,9 +5,17 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
 ## 0.1.45 · 2 Dec 2026 (not pushed yet)
+- **Gears and revs.** Every vehicle now has an automatic gearbox:
+  - **Gears:** ATV, car, pickup and mini-bus 5; dump and crane trucks 6; semi truck 8; tractors 6; forklift 2; container carrier 3.
+  - **Shifting:** it shifts up near the red line (sooner when you lift off) and down as the revs fall. Braking, it drops a gear or several at once and shows 1st just before stopping. Standing still it shows N, and backing up R.
+  - **It changes how they drive:** each up-shift cuts the drive for a moment (0.25 s on the ATV to 0.6 s on the semi) and the vehicle rolls on. Low gears pull hard and high ones gently, and the engine pulls best in the middle of its revs. Pulling away, the clutch slips so the revs stay up.
+  - **Loads slow the pull:** bulk in tons, water and fuel by the litre, a log as half a ton, against the engine's horsepower. A full dump truck takes noticeably longer to get up to speed.
+  - **Top speeds are unchanged:** each vehicle reaches its top speed in top gear at the red line, where the limiter holds it. Getting there takes longer than before (a pickup about 2.5 s to 90% of its top speed instead of 1 s, a semi about 5.5 s).
+  - **The rev counter** sits beside the speed dial: revs a minute in thousands up to a little past the vehicle's red line, the red zone marked, and the gear in the middle (amber while it shifts). Small touch screens still hide both dials.
+  - **The engine sound follows the revs,** so you hear it climb through each gear and drop on every shift.
 - **The container carrier turns much tighter.** Its wheels steer up to 75° (was 32°) and keep their full lock at speed. With all-wheel steering its middle now goes round a circle about 2 units across, so it nearly turns on the spot (was about 11). At full lock it slows to half speed and turns about 80° a second in transport mode, 40° in work mode. With front or rear steering only the circle is about 8 units across (was about 23); it can't get smaller than the wheelbase allows.
 - **While driving, the chat sits beside the dashboard** at the bottom left, not above it. On foot it stays where it was.
-- **Check:** the carrier's steering check also measures its turning circles. Test save v0.1.44 kept.
+- **Check:** a new group, gears (15 checks): every vehicle kind has a gearbox and goes up through every gear in turn to its top speed without passing its red line; a shift cuts the drive; braking shifts down to 1st, N standing, R backing up; a load slows the pull; the rev counter shows the revs and gear. The carrier's steering check also measures its turning circles. Test save v0.1.44 kept.
 
 ## 0.1.44 · 2 Dec 2026
 - **New vehicle: the container carrier** (Loaders, €2,800). It is a straddle carrier: two long legs on 4 wheels each, joined by beams high over the ground, with the cab on the left front corner. It has no hitch and only one engine.
