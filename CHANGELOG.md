@@ -4,7 +4,11 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
-## 0.1.44 · 2 Dec 2026 (not pushed yet)
+## 0.1.45 · 2 Dec 2026 (not pushed yet)
+- **The container carrier turns much tighter.** Its wheels steer up to 60° (was 32°) and keep their full lock at speed. In a full turn its middle now goes round a circle about 4.5 units across with all-wheel steering (was about 11) and about 11 with front or rear steering only (was about 23).
+- **Check:** the carrier's steering check also measures its turning circles. Test save v0.1.44 kept.
+
+## 0.1.44 · 2 Dec 2026
 - **New vehicle: the container carrier** (Loaders, €2,800). It is a straddle carrier: two long legs on 4 wheels each, joined by beams high over the ground, with the cab on the left front corner. It has no hitch and only one engine.
   - **Very slow:** 10 km/h in transport mode and 5 km/h in work mode, forwards and backing up, on the road or off it. For long trips it drives up a long semi ramp trailer in transport mode (not in work mode).
   - **C: work or transport mode.** In work mode the sides slide out, leaving room between the legs for any container. In transport mode the sides come in, so it is narrower and faster, and the arm stays up. It only switches when stopped with the arm up. The sides will not come in while a container is on the arm or lies between the legs, and will not go out without room.
