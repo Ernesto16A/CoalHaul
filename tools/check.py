@@ -57,8 +57,8 @@ async def main():
         # a new game starts on an empty map: only the player's garage, somewhere near the middle, and no roads (decided 19 Nov)
         st = await pg.evaluate("()=>({b:NETX.units.filter(([k])=>!isGone(k)).map(([k,U])=>k+' '+U.c0+','+U.r0),roads:RC.size+WT.size+WD.size,kit:GI.filter(i=>i.rm===garageB.id).map(i=>i.type).sort().join(','),tap:garageB.hose||'',inh:!!IN&&IN.o.n==='garage',pk:Object.values(veh).filter(v=>v.starter).map(v=>v.bed).join(','),tr:Object.values(trl).map(t=>t.kind+(t.out?'':'(stored)')).sort().join(',')})")
         # and the player in the house, with 2 short hoses and a water pump on its floor, and no hose on the tap (decided 25 Nov)
-        # a flatbed pickup and no trailer; a small bulk container and a small tank container behind the house, by the garage crane (decided 1 Dec)
-        start_ok = len(st['b']) == 1 and st['b'][0].startswith('garage ') and st['roads'] == 0 and st['kit'] == 'hoses,hoses,pump' and not st['tap'] and st['inh'] and st['pk'] == 'flat' and st['tr'] == 'ctbs,ctqs'
+        # a flatbed pickup and no trailer; a small bulk container, a small tank container and (2 Dec) a small log container behind the house, by the garage crane (decided 1 Dec)
+        start_ok = len(st['b']) == 1 and st['b'][0].startswith('garage ') and st['roads'] == 0 and st['kit'] == 'hoses,hoses,pump' and not st['tap'] and st['inh'] and st['pk'] == 'flat' and st['tr'] == 'ctbs,ctls,ctqs'
         res = await pg.evaluate("async()=>{const R=await runChecks({restore:false});const L=chkLines(R);return {ver:R.ver,sum:L.sum,fails:L.fails,ok:L.ok,groups:R.groups}}")
         print('Coal Haul v%s check' % res['ver'])
         for g, v in res['groups'].items():

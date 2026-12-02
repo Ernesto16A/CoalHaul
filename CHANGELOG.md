@@ -14,6 +14,7 @@ Saves remember the version they were made with. In multiplayer, players must be 
   - A panel on the dashboard shows the mode, steering, arm and what it holds. On a touch screen, Q and E show as the arm's stretch and draw-in, and C and V as mode and steer.
   - The save keeps its mode, steering, arm and the container on the arm. A carrier that is sold or stored lets go of its container where it stands.
 - **Log containers in 3 sizes:** small (3 logs, €180), medium (6, €320) and large (12, €600). Each is a flat rack in a container frame: a timber floor between two end walls, with stakes along the sides. Logs go in slots of 3 like on a log trailer, and long logs fit too. They are loaded and unloaded with a log claw (forklift or crane) or the crane's log grab, on the ground or on a flatbed. They are lifted like any container, with a crane truck's cables or the container carrier, and keep their logs. Sold in the shop's Items tab with the other containers.
+- **Start:** a new game's garage now also has a small log container behind the house, beside the small bulk and tank containers and in reach of the garage crane.
 - **Check:** a new group, carrier (13 checks): modes, steering, speeds and the ramp trailer, picking up, carrying and setting down all 3 sizes, the flatbed, the arm's limits, the sides, the save, and the 3 log containers (claw on and off, carried full and set on a flatbed).
 
 ## 0.1.43 · 2 Dec 2026
