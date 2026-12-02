@@ -952,7 +952,7 @@ function tryBoard(v){if(v.on)return;if(v.kind==='carrier'&&(v.cwOn||v.cw>0))retu
   if(l[0]+e[1]*S>=(d.co-d.hw)*S-4&&l[0]+e[1]*S<=(d.co+d.hw)*S){v.on={t,lx:l[0],ly:l[1],da:ang(v.a-t.b-(f<0?Math.PI:0)),f,tier:0};v.st=0;return}}}
 // ---- gears and revs (0.1.45): every vehicle has an automatic gearbox. Each gear reaches a share of the top speed at the red line (gbF); the box shifts up near the red line (sooner on a light foot) and down when the revs fall, and each shift cuts the drive for a moment (the last number: seconds). Low gears pull hard and high ones gently, the engine pulls best in the middle of its revs, and a load slows the pull (gbPull). The top speed is the top gear at the red line, where the limiter holds it
 const GBOX={atv:[5,1300,8500,.25],car:[5,800,6500,.3],pickup:[5,750,6000,.35],minibus:[5,700,5000,.4],dump:[6,600,2800,.55],crane:[6,600,2800,.55],semi:[8,600,2200,.6],tractorS:[6,750,2600,.45],tractor:[6,700,2400,.5],forklift:[2,850,3000,.3],carrier:[3,600,2200,.5]};   // gears, idle and red line (revs a minute), how long a shift takes
-const gbOf=k=>GBOX[k]||[5,700,5000,.4],gbF=(n,g)=>Math.pow(g/n,.7),GBREV=3;   // GBREV: the reverse gear's top speed (the carrier backs up at its own)
+const gbOf=k=>GBOX[k]||[5,700,5000,.4],gbF=(n,g)=>Math.pow(g/n,.7),GBREV=3,GBACC=.2,GBRISE=1.5;   // GBACC: the engine's pull against the vehicle's acc (user, 2 Dec: the revs climb slower); GBRISE: the fastest the revs climb (of idle to red line, a second)   // GBREV: the reverse gear's top speed (the carrier backs up at its own)
 const gbName=v=>{const g=v.gr|0;return g<0?'R':g===0?'N':String(g)};
 // the revs a gear would turn at this speed
 function gbRpmIn(v,g){const[n,idle,red]=gbOf(v.kind),k=KOF(v),top=g<0?Math.min(GBREV,k.vmax):k.vmax*gbF(n,g);return red*Math.abs(v.v)/Math.max(.01,top)}
@@ -970,11 +970,11 @@ function gbTick(v,thr,dt){const[n,idle,red,sh]=gbOf(v.kind),sp=v.v;if(v.gr===und
    else if(thr>0){if(v.gr>1&&!v.gh&&r<.32*red&&gbRpmIn(v,v.gr-1)<.8*red){v.gr--;v.gs=sh*.6}}   // down when the revs fall under load
    else while(v.gr>1&&gbRpmIn(v,v.gr)<.28*red&&gbRpmIn(v,v.gr-1)<.8*red)v.gr--}}   // off the throttle or braking it drops a gear (or several) at once, without a cut
  const g=v.gr,inG=g===0?0:gbRpmIn(v,g),slip=g!==0&&Math.abs(thr)>0&&Math.abs(g)<=1?idle+.35*(red-idle)*Math.abs(thr):0,free=g===0&&thr?idle+.5*(red-idle):idle;   // pulling away the clutch slips: the revs stay up
- const tg=Math.min(red,Math.max(idle,inG,slip,free));v.rpm+=(tg-v.rpm)*Math.min(1,dt*(v.gs>0?6:14));
+ const tg=Math.min(red,Math.max(idle,inG,slip,free));if(tg>v.rpm)v.rpm=Math.min(tg,v.rpm+(red-idle)*GBRISE*dt);else v.rpm+=(tg-v.rpm)*Math.min(1,dt*(v.gs>0?6:14));   // the revs climb at a steady pace (never faster than GBRISE of the range a second) and fall quickly at a shift
  if(v.gs>0||g===0)return 0;
- const x=v.rpm/red,tq=x<.55?.72+.28*x/.55:1-.25*(x-.55)/.45,pull=g<0?1.3:1.25*Math.sqrt(.45/gbF(n,g)),hp=(HP0[v.kind]||150)*ENG[v.eng||0].acc,lf=1/(1+gbTons()*12/hp);
+ const pull=GBACC*(g<0?1.3:1.25*Math.sqrt(.45/gbF(n,g))),hp=(HP0[v.kind]||150)*ENG[v.eng||0].acc,lf=1/(1+gbTons()*12/hp);
  if(inG>=red&&g===n)return 0;   // the limiter: top gear at the red line is the top speed
- return pull*tq*lf}
+ return pull*lf}   // the same pull all through a gear: the revs climb steadily
 function deckDrive(dt,thr){const v=T,o=v.on,t=o.t,d=TRL[t.kind],e=ext(v,o.f);
  gbTick(v,thr,dt);v.v+=thr*(thr*v.v<0?KD.acc*2:KD.acc)*dt;if(!thr)v.v-=Math.sign(v.v)*Math.min(Math.abs(v.v),5*dt);   /* on a deck it creeps: the gears turn but do not change the pull */
  if(K.brake)v.v-=Math.sign(v.v)*Math.min(Math.abs(v.v),10*dt);
@@ -5141,7 +5141,7 @@ async function runChecks(opt){opt=opt||{};const dry=!!opt.dry,full=dry||opt.full
     couple();if(!v.cwOn)return'the sides went in over a container';ccLen(v,2);ccArm();if(ccHeld(v)!==c)return'did not lift it';couple();if(!v.cwOn)return'the sides went in with a container on the arm';
     ccArm();v.x+=12*S;v.cwOn=false;v.cw=0;const w=addTrl('ctr');L.push(w);w.out=true;w.x=v.x;w.y=v.y+1.9*S;w.b=0;w.hx=w.x;w.hy=w.y;couple();if(v.cwOn)return'the sides slid out into a container beside it';return true}finally{ccEnd(k0,L)}});
   t('carrier','very slow, with one engine: 10 km/h in transport mode, 5 km/h in work mode, backing up too, on the road or off it; it drives up a long semi ramp trailer in transport mode, not in work mode',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';v.cwOn=false;v.cw=0;if(!TKINDS.carrier.offroad)return'it slows down off the road';
-    const top=k=>{let m=0;K[k]=1;for(let i=0;i<150;i++){step(1/30);m=Math.max(m,Math.abs(v.v))}K[k]=0;K.brake=1;chkRun(1);K.brake=0;return Math.round(m*KMH*10)/10};
+    const top=k=>{let m=0;K[k]=1;for(let i=0;i<300;i++){step(1/30);m=Math.max(m,Math.abs(v.v))}K[k]=0;K.brake=1;chkRun(1);K.brake=0;return Math.round(m*KMH*10)/10};
     const a=top('up'),b=top('down');if(a!==10||b!==10)return'transport mode: '+a+' km/h ahead, '+b+' backing up';couple();chkRun(2);const c=top('up');if(c!==5)return'work mode: '+c+' km/h';couple();chkRun(2);
     {const c0=cfg;cfg={t:'v',k:'carrier',bed:null,col:myCol(),bcol:myCol(),eng:0,tank:'xs'};try{if(/data-a='ceng'/.test(cfgView()))return'the shop offers other engines'}finally{cfg=c0}}
     const t=addTrl('xr');L.push(t);t.out=true;t.b=0;const d=TRL.xr,go=w=>{v.cwOn=w;v.cw=w?1:0;v.v=0;v.on=null;v.a=0;t.x=v.x+(-(d.co-d.hw-d.rl)+4.6+1)*S;t.y=v.y;t.hx=t.x+d.bar*S;t.hy=t.y;t.ramp=true;t.rp=1;K.up=1;for(let i=0;i<400&&!v.on;i++)step(1/30);K.up=0;return!!(v.on&&v.on.t===t)};
@@ -5399,7 +5399,7 @@ async function runChecks(opt){opt=opt||{};const dry=!!opt.dry,full=dry||opt.full
    const tr=addTrl('pl');L0.push(tr);tr.out=true;const hp=wld(KOF(v).hx*S-30,0,v.x,v.y,v.a);tr.x=hp[0];tr.y=hp[1];tr.b=0;couple();if(v.tr)return'a trailer was hitched with the skidding hitch on';if(v.skid)return'C did not take the hitch off';delete trl[tr.id];at=ATT.find(a=>a.kind==='skid'&&Math.hypot(a.x-skidMid(v)[0],a.y-skidMid(v)[1])<2);if(!at)return'the hitch is not left behind';return true}
   finally{if(lg){const k=LOGL.indexOf(lg);if(k>=0)LOGL.splice(k,1)}if(at){const k=ATT.indexOf(at);if(k>=0)ATT.splice(k,1)}K.up=false;P.driving=false;for(const v of L0){delete veh[v.id];delete trl[v.id]}[P.x,P.y,P.driving,P.pass]=o}});
  t('vehicles','the small and big tractors keep their speed off the road, each with one seat and no hitch on; a pickup is held to half',()=>{if(IN)exitMine();const q=meadow();if(!q)return'no open meadow';const L0=[],o=[P.x,P.y,P.driving,P.pass],sp={};
-  try{for(const k of['tractorS','tractor','pickup']){if(k!=='pickup'&&(seatsOf({kind:k}).length!==1))return TKINDS[k].n+' has '+seatsOf({kind:k}).length+' seats';const v=addVeh(k,{});L0.push(v);v.out=true;v.a=0;v.v=0;v.fuel=KOF(v).fuel;v.x=q[0]*TS+40;v.y=q[1]*TS+TS/2;setActive(v);P.driving=true;P.pass=null;if(k!=='pickup'&&(v.hitch||v.skid))return TKINDS[k].n+' comes with a hitch on';K.up=true;chkRun(4);K.up=false;sp[k]=v.v/KOF(v).vmax;P.driving=false;delete veh[v.id]}
+  try{for(const k of['tractorS','tractor','pickup']){if(k!=='pickup'&&(seatsOf({kind:k}).length!==1))return TKINDS[k].n+' has '+seatsOf({kind:k}).length+' seats';const v=addVeh(k,{});L0.push(v);v.out=true;v.a=0;v.v=0;v.fuel=KOF(v).fuel;v.x=q[0]*TS+40;v.y=q[1]*TS+TS/2;setActive(v);P.driving=true;P.pass=null;if(k!=='pickup'&&(v.hitch||v.skid))return TKINDS[k].n+' comes with a hitch on';K.up=true;{const X=v.x,Y=v.y;for(let i=0;i<30*12;i++){step(1/30);v.x=X;v.y=Y;v.a=0}}K.up=false;sp[k]=v.v/KOF(v).vmax;   /* 12 s in place on the meadow: long enough for the gears (0.1.45) */P.driving=false;delete veh[v.id]}
    for(const k of['tractorS','tractor'])if(!(sp[k]>.9))return'the '+TKINDS[k].n+' reaches '+Math.round(sp[k]*100)+'% of its top speed off the road';if(!(sp.pickup<OFFSP+.05))return'the pickup reaches '+Math.round(sp.pickup*100)+'% off the road';return true}
   finally{K.up=false;for(const v of L0)delete veh[v.id];[P.x,P.y,P.driving,P.pass]=o}});
  t('sawmill','a log on a line\'s LOGS IN spot rides into the saw; 4 logs and 4 of the plant\'s coal make 1 plank bundle, which waits on PLANKS OUT as a pallet of planks',()=>{ready();if(!sawmill.built)return'the sawmill is not built';const o=[crusherOn,lumberOn,sawOn,quarryOn,ironOn,factoryOn,foundryOn],cuo=COPPERS.map(q=>q.sw),L=SWL[0],ls=[];lumberOn=quarryOn=ironOn=factoryOn=foundryOn=crusherOn=false;COPPERS.forEach(q=>q.sw=0);sawOn=true;
@@ -6104,7 +6104,7 @@ setInterval(()=>{const m=+SET.auto||0;if(m>0&&performance.now()-LASTAUTO>=m*6000
 addEventListener('pagehide',()=>{if(+SET.auto>0&&sNow()>30000&&canAuto())saveTo(SAVEK+'auto')});
 const fmtT=d=>d?new Date(d.t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+' · €'+Math.floor(d.cash):'empty';
 let PAUSED=false;
-const VER='0.1.45',VERSION='v'+VER+' · 2 Dec 2026';   // every push to git adds 1 to the last number (0.1.9 → 0.1.10 …); saves and multiplayer carry it
+const VER='0.1.46',VERSION='v'+VER+' · 2 Dec 2026';   // every push to git adds 1 to the last number (0.1.9 → 0.1.10 …); saves and multiplayer carry it
 // ---------- the menus: the main menu (before playing) and the Esc menu (while playing) share their pages ----------
 const UI={btn:'padding:8px 12px;border-radius:8px;border:1px solid #ffffff30;background:#243645;color:#fff;font-size:14px;cursor:pointer',
  inp:'padding:8px 10px;border-radius:8px;border:1px solid #ffffff30;background:#0f171e;color:#fff;font-size:15px;box-sizing:border-box'};

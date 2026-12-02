@@ -4,7 +4,11 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
-## 0.1.45 · 2 Dec 2026 (not pushed yet)
+## 0.1.46 · 2 Dec 2026 (not pushed yet)
+- **The revs climb steadily and slower.** The engine pulls the same all through a gear (no more torque curve), so the revs rise at an even pace, and the pull is half of 0.1.45's. Each gear now lasts about 1.1 to 1.8 s. Times to 90% of top speed: pickup about 6 s, dump truck about 7.5 s (10.5 s full), semi about 9.5 s, container carrier about 4.5 s. The revs never jump up faster than 1.5 times the idle-to-red-line range a second, so pulling away they climb instead of leaping.
+- **Check:** the tractors' off-road speed check and the carrier's speed check give the slower gears more time. Test save v0.1.45 kept.
+
+## 0.1.45 · 2 Dec 2026
 - **Gears and revs.** Every vehicle now has an automatic gearbox:
   - **Gears:** ATV, car, pickup and mini-bus 5; dump and crane trucks 6; semi truck 8; tractors 6; forklift 2; container carrier 3.
   - **Shifting:** it shifts up near the red line (sooner when you lift off) and down as the revs fall. Braking, it drops a gear or several at once and shows 1st just before stopping. Standing still it shows N, and backing up R.
