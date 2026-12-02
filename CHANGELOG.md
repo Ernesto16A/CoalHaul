@@ -6,6 +6,7 @@ Saves remember the version they were made with. In multiplayer, players must be 
 
 ## 0.1.45 · 2 Dec 2026 (not pushed yet)
 - **The container carrier turns much tighter.** Its wheels steer up to 75° (was 32°) and keep their full lock at speed. With all-wheel steering its middle now goes round a circle about 2 units across, so it nearly turns on the spot (was about 11). At full lock it slows to half speed and turns about 80° a second in transport mode, 40° in work mode. With front or rear steering only the circle is about 8 units across (was about 23); it can't get smaller than the wheelbase allows.
+- **While driving, the chat sits beside the dashboard** at the bottom left, not above it. On foot it stays where it was.
 - **Check:** the carrier's steering check also measures its turning circles. Test save v0.1.44 kept.
 
 ## 0.1.44 · 2 Dec 2026
