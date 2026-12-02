@@ -4,6 +4,27 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.43 · 2 Dec 2026
+- **The factory is reworked, the shop's way.** A 3 x 3 lot (was 4 x 3) with the building in the middle.
+  - **Output, on your left as you drive in:** 8 panels against the building across the whole chunk, each output slot in front of its panel. On a panel you pick what goes onto its slot: pallets stack on an empty slot (up to 5), crates go onto the pallet on it, items go into crates on that pallet (empty ones, or ones already holding the same item). The light is green when the slot has room.
+  - **Input, on your right:** 8 input slots against the building, no panels. Lay the materials there: loose, in crates, or in crates on pallets; pallets of planks count too.
+  - **Orders inside:** the control panel lists every product with +1, +10 and Clear, shows whether its parts are there and how many of its output slots have room, and says what it is making or why it waits. One item a second. Parts are taken and paid when each item is made (planks €100 a pallet, ingots at their value).
+  - **Products:** pallet, crate, hitch, canister, **copper wire** (new item, from a copper ingot), traffic barrier, bar sign, number sign, water pump, chainsaw, bag of saplings.
+  - The CARGO IN and ITEMS pads, the job queue and the storages are gone. Older saves are paid for what the storages held and for what lay on the old ITEMS pad.
+- **The foundry is reworked too.** A 3 x 3 lot (was 4 x 3).
+  - **Input:** a 16 x 4 grate on your right as you drive in, beside the building. It takes iron ore, **copper ore** (€14 a ton), coal and sand into four storages of 50 t, each with upgrades.
+  - **Output and orders:** like the factory: 8 panels with their slots on the other side, items ordered inside and made one a second, only into crates on pallets.
+  - **Products:** iron ingot (0.1 t iron ore), steel ingot (0.1 t iron ore + 0.1 t coal), **copper ingot** (new item, 0.1 t copper ore), glass (0.1 t sand).
+  - The CARGO IN and ITEMS pads, the queue and the pallet, crate and bar storages are gone; older saves are paid for what they held.
+- **Factory and foundry:** every item burns 0.1 t of the power plant's coal and 1 L of the yard's water. No kg anywhere. Iron and steel are now called iron and steel ingots.
+- **Several foundries and factories:** both can now be built as many times as you like from the Yards list, each with its own site, slots, panels, orders, switch, tank and power. Every kind of building can now have copies.
+- **Fuel tank containers** in 3 sizes (150, 400, 800 L; €250, €450, €850). Filled at a fuel station's pumps; parked or on the ground they put out a refuel zone like a fuel trailer.
+- **The fuel station sells only the fuel in the fuel tank container in its FUEL TANK bay.** A placed station gets a full medium one (400 L); stations in older saves get one when the save loads. Empty, it sells nothing; its window shows the litres left. Nothing makes fuel yet.
+- **Night:** only the lamps over the building entrances and on powered yards' pillars light up. The shop and the fuel station no longer glow all over, and the yards are no longer floodlit.
+- **Sawmill:** the LOGS IN spot is 2 x 2 (was 3 x 2) and every saw line moved half a square, so the saw, the belts and both spots sit on the tiles.
+- **Lumberyard:** its tank container stands by the building's door, off the plots; one still by the gate moves there.
+- **Check:** new groups factory, factories, foundry, foundries and night, and new checks in fuel, saws and lumberyard. Test save v0.1.43 kept.
+
 ## 0.1.42 · 1 Dec 2026
 - **Fix: lumberyards placed before 0.1.40 had no tank container**, so their trees could never be planted. Each one now gets its small tank container by the gate (right of the gate away from the building, as you drive in), once. If you later take it away, it is not given again (saved as `wt`).
 - **Check:** for the one-time tank, its place, the save, and not getting it back once taken away. Test save v0.1.42 kept.
