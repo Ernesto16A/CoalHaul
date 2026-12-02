@@ -4,6 +4,15 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.44 · 2 Dec 2026 (not pushed yet)
+- **New vehicle: the container carrier** (Loaders, €2,800). It is a straddle carrier: two long legs on 4 wheels each, joined by beams high over the ground, with the cab on the left front corner. It has no hitch.
+  - **C: work or transport mode.** In work mode the sides slide out, leaving room between the legs for any container, and it goes at 60% speed. In transport mode the sides come in, so it is narrower and faster, and the arm stays up. It only switches when stopped with the arm up. The sides will not come in while a container is on the arm or lies between the legs, and will not go out without room.
+  - **V: steering.** All-wheel (front and rear turn opposite ways, the tightest turn), front only, or rear only (the back swings out).
+  - **Q / E: the arm goes down / up.** Drive over a container so it lies straight between the legs (either end first), then press Q. The arm telescopes to the container's length and locks on at the bottom (the twist locks turn green); E lifts the container. To set it down, Q again: it lands on a flatbed under it (a semi flatbed trailer fits between the legs) or square on the grid on the ground. While the arm goes down, what it would take is marked yellow and where the container would land green (red if it can't go there). The arm only moves with the carrier stopped, and the carrier does not drive with the arm down. It takes every container: shipping, bulk (its load stays in), tank and fuel tank, in all 3 sizes.
+  - A panel on the dashboard shows the mode, steering, arm and what it holds. On a touch screen, Q and E show as arm ↓ / ↑, and C and V as mode and steer.
+  - The save keeps its mode, steering, arm and the container on the arm. A carrier that is sold or stored lets go of its container where it stands.
+- **Check:** a new group, carrier (9 checks): modes, steering, picking up, carrying and setting down all 3 sizes, the flatbed, the arm's limits, the sides, and the save.
+
 ## 0.1.43 · 2 Dec 2026
 - **The factory is reworked, the shop's way.** A 3 x 3 lot (was 4 x 3) with the building in the middle.
   - **Output, on your left as you drive in:** 8 panels against the building across the whole chunk, each output slot in front of its panel. On a panel you pick what goes onto its slot: pallets stack on an empty slot (up to 5), crates go onto the pallet on it, items go into crates on that pallet (empty ones, or ones already holding the same item). The light is green when the slot has room.
