@@ -1776,8 +1776,9 @@ function craneTick(v,dt){const c=crOf(v);v.ft=v.ft||0;
  for(const o of Object.values(veh))if(o.fk===v){o.x=q[0];o.y=q[1];o.a=a;o.v=0}
  for(const t of Object.values(trl))if(t.fk===v){const B=TRL[t.kind].bar*S;t.x=q[0];t.y=q[1];t.b=a;t.hx=q[0]+Math.cos(a)*B;t.hy=q[1]+Math.sin(a)*B}}
 // ---- the container carrier (0.1.44): a straddle carrier. Two long legs run its whole length on 4 wheels each, joined by cross beams high over the ground; in work mode its sides are slid out and a container of any size fits between the legs, lifted from above by the arm (the spreader) that hangs from the frame
-// v.cw: how far the sides are out (0 transport .. 1 work), v.cwOn: where they are going; v.sm: the steering (0 all-wheel, 1 front, 2 rear); v.sp: the arm (0 up .. 1 down on the ground); v.spL: half the arm's length (it telescopes to the container under it)
-const CCHW=[1.1,1.85],CCLEG=.4,CCSM=['All-wheel','Front','Rear'],CCSLIDE=.8,CCARM=.6;   // half its width in transport / work mode, a leg's width, the sides' speed and the arm's speed (of their travel a second)
+// v.cw: how far the sides are out (0 transport .. 1 work), v.cwOn: where they are going; v.sm: the steering (0 all-wheel, 1 front, 2 rear); v.sp: the arm (0 up .. 1 down on the ground), v.sph: where it is going (1 down, -1 up, 0 still); v.spL: half the arm's length, stretched and drawn in with Q / E to one of the container sizes (CCLEN)
+const CCHW=[1.1,1.85],CCLEG=.4,CCSM=['All-wheel','Front','Rear'],CCSLIDE=.8,CCARM=.8,CCLEN=[1,2,4],CCLN=['small','medium','large'],CCSTR=2.5;   // half its width in transport / work mode, a leg's width, the sides' speed and the arm's speed down and up (of their travel a second); the arm's half lengths (a small, medium and large container) and how fast it stretches (units a second)
+const ccLenN=l=>{const i=CCLEN.indexOf(l);return i<0?'':CCLN[i]},ccFitsArm=(v,t)=>Math.abs(TRL[t.kind].hw-(v.spL||2))<.05;   // the arm locks only onto a container of its length
 const ccHW=v=>CCHW[0]+(CCHW[1]-CCHW[0])*(v.cw||0),ccWork=v=>!!v.cwOn&&(v.cw||0)>=1;
 const ccLegs=(v,x=v.x,y=v.y,a=v.a)=>{const k=KOF(v),c=ccHW(v)-CCLEG/2;return[-1,1].map(sd=>{const w=wld(0,sd*c*S,x,y,a);return{ox:w[0],oy:w[1],a,x0:k.b0,x1:k.b1,h:CCLEG/2}})};   // only the legs stand on the ground: what lies between them is driven over
 const ccHeld=v=>Object.values(trl).find(t=>t.fk===v)||null;
@@ -1787,9 +1788,9 @@ function ccUnder(v){let b=null,bd=1e9;for(const t of Object.values(trl)){if(!t.o
 // would the carrier stand clear with its sides at cw (the sides slide in or out)
 const ccFits=(v,cw)=>{const c0=v.cw,T0=T,K0=KD;v.cw=cw;KOF(v).hw=ccHW(v);T=v;KD=KOF(v);try{return!badPose(v.x,v.y,v.a,[])&&!(COLL&&envBad(v.x,v.y,v.a,[]))}finally{v.cw=c0;KOF(v).hw=ccHW(v);T=T0;KD=K0}};
 // C: work mode (sides out: room for a container, slower) or transport mode (sides in: narrower, faster, the arm locked up)
-function ccMode(){const v=T;if(Math.abs(v.v)>.3)return flash('Stop the carrier first.');if((v.sp||0)>0)return flash('Raise the arm first (E).');
+function ccMode(){const v=T;if(Math.abs(v.v)>.3)return flash('Stop the carrier first.');if((v.sp||0)>0)return flash('Wait: the arm is down.');
  if(v.cwOn){if(ccHeld(v))return flash('Set the container down first: in transport mode the sides are in and there is no room for it.');if(!ccFits(v,0))return flash('Something is between the legs: the sides cannot slide in.');v.cwOn=false;return flash('Transport mode: the sides slide in. Narrower and faster; the arm stays up.')}
- if(!ccFits(v,1))return flash('No room to slide the sides out here: move to open ground.');v.cwOn=true;flash('Work mode: the sides slide out. Drive over a container, then Q lowers the arm onto it.')}
+ if(!ccFits(v,1))return flash('No room to slide the sides out here: move to open ground.');v.cwOn=true;flash('Work mode: the sides slide out. Drive over a container, set the arm to its length (Q stretches, E draws in), then Space.')}
 // V: which wheels steer
 function ccSteer(){const v=T;v.sm=((v.sm||0)+1)%3;flash('Steering: '+CCSM[v.sm]+[' (front and rear wheels turn opposite ways: the tightest turn)',' (the front wheels steer)',' (the rear wheels steer: the back swings out)'][v.sm]+'. V changes it.')}
 // where the container on the arm would land, square on the grid as every container on the ground lies; null when it would go on a flatbed
@@ -1797,22 +1798,26 @@ function ccLand(v){const t=ccHeld(v);if(!t)return null;const n=ctrN(t);for(const
  const c=contSnap([v.x,v.y],v.a),tb=tBody(t,c.x,c.y,c.a);let why=null;
  if(bldAt(c.x,c.y))why='inside a building';else if(ccLegs(v).some(b=>boxHit(b,tb)))why='off the squares: it would sit on a leg. Line the carrier up with the squares';else if(Object.values(trl).some(o=>o!==t&&o.out&&!o.fk&&!o.onF&&!o.ld&&!isGlue(o)&&boxHit(tb,tBody(o)))||Object.values(veh).some(o=>o!==v&&o.out&&!o.fk&&!o.on&&boxHit(tb,vBody(o))))why='on top of something';
  return{x:c.x,y:c.y,a:c.a,why}}
+// Space: the arm goes down by itself, locks onto the container under it (or lets go of the one it holds) and comes back up. It only starts when it will work: the arm the container's length, room to set it down
+function ccSpace(){const v=T;if(!ccWork(v))return flash(v.cwOn?'Wait: the sides are sliding out.':'The arm works in work mode only: C slides the sides out.');if((v.sph||0)!==0||(v.sp||0)>0)return;if(Math.abs(v.v)>.3)return flash('Stop first: the arm works only while the carrier stands.');if(!(v.fuel>0))return flash('The tank is empty: the arm cannot move.');
+ const t=ccHeld(v);if(t){const l=ccLand(v);if(l&&l.why)return flash('It cannot go down here: '+l.why+'.')}
+ else{const u=ccUnder(v);if(!u)return flash('Nothing under the arm: drive over a container so it lies straight between the legs.');if(!ccFitsArm(v,u)){const w=CCLEN.indexOf(TRL[u.kind].hw);return flash('The arm is set for a '+ccLenN(v.spL||2)+' container and this one is '+(w<0?'another size':CCLN[w])+': '+(TRL[u.kind].hw>(v.spL||2)?'Q stretches it':'E draws it in')+'.')}}
+ v.sph=1;flash(t?'Setting it down…':'Lowering the arm…')}
 // the arm has come down to the bottom: it sets down what it holds, or locks onto the container under it
 function ccBottom(v){const t=ccHeld(v);
  if(t){const l=ccLand(v);if(l&&l.why)return flash('It cannot go down here: '+l.why+'.');contDrop(v,t,[v.x,v.y],v.a);if(!t.fk)sfx('click');return}   // contDrop says where it went (a flatbed or the ground) or why not; refused, it stays on the arm
- const u=ccUnder(v);if(!u)return flash('Nothing to lock onto: drive over a container so it lies straight between the legs, then lower the arm.');
+ const u=ccUnder(v);if(!u)return flash('Nothing to lock onto.');
  if(Object.values(trl).some(x=>x.onF&&x.onF.e===u)||ATT.some(x=>x.on&&x.on.e===u))return flash('Something lies on that container: take it off first.');
- u.onF=null;u.fk=v;v.spL=TRL[u.kind].hw;sfx('click');flash('Locked on: '+entName(u)+'. E lifts it.')}
-function ccTick(v,dt){const k=KOF(v);if(v.cw===undefined)v.cw=v.cwOn?1:0;
+ if(!ccFitsArm(v,u))return flash('The arm is not the length of that container.');u.onF=null;u.fk=v;sfx('click');flash('Locked on: '+entName(u)+'.')}
+function ccTick(v,dt){const k=KOF(v);if(v.cw===undefined)v.cw=v.cwOn?1:0;if(!CCLEN.includes(v.spL))v.spL=2;   // a new carrier's arm is set for a medium container
  const tg=v.cwOn?1:0;if(v.cw!==tg)v.cw=tg>v.cw?Math.min(1,v.cw+CCSLIDE*dt):Math.max(0,v.cw-CCSLIDE*dt);
  k.hw=ccHW(v);if(k._v0===undefined)k._v0=k.vmax;k.vmax=k._v0*(v.cwOn||v.cw>0?.6:1);   // in work mode it goes at 60% of its top speed
- if(P.driving&&T===v&&v.out){const d=(K.cq?1:0)-(K.ce?1:0);   // Q lowers the arm, E raises it
-  if(d){if(!ccWork(v)){if(d>0)ccSay(v.cwOn?'Wait: the sides are sliding out.':'The arm works in work mode only: C slides the sides out.')}
-   else if(Math.abs(v.v)>.3)ccSay('Stop first: the arm moves only while the carrier stands.');
-   else if(!(v.fuel>0))ccSay('The tank is empty: the arm cannot move.');
-   else{const p0=v.sp||0;if(d>0&&!ccHeld(v)&&p0<.05){const u=ccUnder(v);v.spL=u?TRL[u.kind].hw:v.spL||2}   // going down empty, it telescopes to the container under it
-    v.sp=Math.max(0,Math.min(1,p0+d*CCARM*dt));v.fuel=Math.max(0,v.fuel-CRANEBURN*dt);if(p0<1&&v.sp>=1)ccBottom(v)}}}
- v._sl=v._sl===undefined?v.spL||2:v._sl+((v.spL||2)-v._sl)*Math.min(1,dt*5);   // the arm's length, eased for drawing
+ if(P.driving&&T===v&&v.out){const q=!!K.cq,e=!!K.ce,dq=q&&!v._kq,de=e&&!v._ke;v._kq=q;v._ke=e;   // a press of Q stretches the arm to the next container size, E draws it in to the one before
+  if(dq||de){if(!ccWork(v))flash(v.cwOn?'Wait: the sides are sliding out.':'The arm works in work mode only: C slides the sides out.');else if(ccHeld(v))flash('Set the container down first: the arm holds it.');else if((v.sph||0)!==0||(v.sp||0)>0)flash('Wait: the arm is down.');
+   else{const i=Math.max(0,CCLEN.indexOf(v.spL||2)),j=Math.max(0,Math.min(CCLEN.length-1,i+(dq?1:-1)));if(j===i)flash('The arm is '+(dq?'stretched out':'drawn in')+' all the way ('+CCLN[i]+').');else{v.spL=CCLEN[j];flash('Arm: '+CCLN[j]+' container ('+CCLEN[j]*2+' long).')}}}}
+ {const ph=v.sph||0;if(!ph&&(v.sp||0)>0)v.sph=-1;   // left part way down (an old save): it goes back up
+  if(v.sph){const p0=v.sp||0;v.sp=Math.max(0,Math.min(1,p0+v.sph*CCARM*dt));v.fuel=Math.max(0,(v.fuel||0)-CRANEBURN*dt);if(v.sph>0&&v.sp>=1){ccBottom(v);v.sph=-1}else if(v.sph<0&&v.sp<=0)v.sph=0}}
+ {const L=v.spL||2;v._sl=v._sl===undefined?L:v._sl+Math.sign(L-v._sl)*Math.min(Math.abs(L-v._sl),CCSTR*dt)}   // the arm stretches and draws in at CCSTR units a second (drawn)
  const t=ccHeld(v);if(t){if(!v.out||!veh[v.id]){delete t.fk;return}const B=TRL[t.kind].bar*S;t.x=v.x;t.y=v.y;t.b=v.a;t.hx=v.x+Math.cos(v.a)*B;t.hy=v.y+Math.sin(v.a)*B}}
 // the crane's tools hang on its hook: forks (pallets, attachments), the log grab (up to 3 logs side by side) or the cables (vehicles, containers, attachments). A bare hook lifts nothing
 // ---- the garage crane (0.1.38): a small slewing crane on a concrete foot behind the house, in the back wall's left-hand corner (the tap is in the right-hand one). Its boom is GCL squares and does not slide; the cables hang on its hook for good. Worked from the CRANE pad inside the house, in that corner: standing on it you work the crane (A / D, Q / E, Space, V) as from a crane truck's cab; a click or Esc steps off. It runs off the garage's power: no fuel. Its turn is not saved (it starts pointing out from the wall)
@@ -1853,9 +1858,9 @@ const hangSelEnt=()=>{const v=P.pass;if(!(v&&v.kind==='crane'&&P.seatSd===CSEAT)
  hangHeld=t=>SPK.down&&SPK.hang&&hangSelEnt()===t;
 // the carrier's panel on the dashboard (0.1.44): its mode, steering and arm, and what the arm holds
 let ccSig='';
-function ccPanel(v){const t=ccHeld(v),sp=v.sp||0,mo=v.cwOn?(v.cw>=1?'Work':'Sides going out…'):(v.cw>0?'Sides going in…':'Transport'),arm=!ccWork(v)?'locked up':sp<=0?'up':sp>=1?'down':Math.round(sp*100)+'% down',ld=t?entName(t)+(TRL[t.kind].bulk?' · '+(t.cargo&&t.cargo.amt>.005?t.cargo.amt.toFixed(1)+' / '+TRL[t.kind].bulk+' t':'empty'):''):'nothing',sg=[mo,v.sm||0,arm,ld].join('|');if(sg===ccSig)return;ccSig=sg;hangSig='';
+function ccPanel(v){const t=ccHeld(v),sp=v.sp||0,mo=v.cwOn?(v.cw>=1?'Work':'Sides going out…'):(v.cw>0?'Sides going in…':'Transport'),arm=ccLenN(v.spL||2)+(!ccWork(v)?', locked up':(v.sph||0)>0?', going down':(v.sph||0)<0||sp>0?', coming up':', up'),ld=t?entName(t)+(TRL[t.kind].bulk?' · '+(t.cargo&&t.cargo.amt>.005?t.cargo.amt.toFixed(1)+' / '+TRL[t.kind].bulk+' t':'empty'):''):'nothing',sg=[mo,v.sm||0,arm,ld].join('|');if(sg===ccSig)return;ccSig=sg;hangSig='';
  const row=(k,x,h)=>`<div style="margin-top:3px;padding:3px 7px;border-radius:6px;font-size:12px;color:#fff;background:#2b3642;border:1px solid #33414f">${k} <b>${x}</b> <small style="opacity:.65">${h}</small></div>`;
- $('chang').innerHTML='<div class="vr" style="margin-top:8px">Container carrier</div>'+row('Mode',mo,'C')+row('Steering',CCSM[v.sm||0],'V')+row('Arm',arm,'Q down · E up')+row('Holds',ld,'')}
+ $('chang').innerHTML='<div class="vr" style="margin-top:8px">Container carrier</div>'+row('Mode',mo,'C')+row('Steering',CCSM[v.sm||0],'V')+row('Arm',arm,'Q stretch · E draw in · Space lift / set down')+row('Holds',ld,'')}
 function craneSelect(){const v=P.pass;if(!(v.ft>=1&&v.ftOn))return flash('Put the feet down first: Space from the truck cab.');const h=hangList(v);if(!h.length)return flash('Nothing hangs on the hook.');if(h.length===1)return flash('Only one thing on the hook: '+h[0].n+'.');
  v.csel=(hangSel(v,h)+1)%h.length;const s=h[v.csel];flash('Selected: '+s.n+(s.k==='tool'?' (C takes it off)':' (C sets it down)'))}
 let hangSig='';
@@ -2364,7 +2369,8 @@ function rampTarget(){const m=mouseWorld();if(m&&hoverSeat())return null;let bes
 // Space in the cab: a tap puts the ramp of the selected trailer out or takes it in; holding it loads / unloads the selected trailer (V picks it)
 const SPK={down:false,t:0},spaceHeld=()=>SPK.down&&P.driving&&performance.now()-SPK.t>=250;
 function toggleRamp(t){if(t.ramp&&loadsOn(t).some(l=>l.ld.go))return flash('Wait for the load to finish moving.');if(t.ramp&&vehsOn(t).some(v=>v.tr&&v.on.f>0&&rigRear(v)+v.on.lx<(TRL[t.kind].co-TRL[t.kind].hw)*S-2))return flash('Pull the whole rig onto the deck first.');t.ramp=!t.ramp;return flash(t.ramp?(t.glue?'Ramp down. The truck cannot move until it is raised.':'Ramp down. The trailer cannot move until it is raised.'):'Ramp up.')}
-function spaceDown(){if(!panelOpen&&P.driving&&T.out&&T.skid)return skidSpace();   // a tractor with the skidding hitch: Space takes a long log in tow or lets it go
+function spaceDown(){if(!panelOpen&&P.driving&&T.out&&T.kind==='carrier')return ccSpace();   // the carrier: Space lowers the arm onto a container (or with one), locks or lets go, and lifts it again
+if(!panelOpen&&P.driving&&T.out&&T.skid)return skidSpace();   // a tractor with the skidding hitch: Space takes a long log in tow or lets it go
 if(!panelOpen&&P.driving&&T.out&&T.kind==='crane'&&(selVeh===T||!chain().length))return craneFeet();   // with a trailer hitched and selected, Space works the trailer (V selects the crane truck for the feet)
 if(!panelOpen&&P.pass&&P.pass.kind==='crane'&&P.seatSd===CSEAT){if(hangBulk()){SPK.down=true;SPK.hang=true;SPK.t=performance.now();return}return craneHook()} /* with a container selected Space does nothing but load / unload it (hold) */ if(!panelOpen&&P.driving&&T.out&&T.kind!=='forklift'){SPK.down=true;SPK.t=performance.now();return}spaceKey()}
 function spaceUp(){if(SPK.hang){SPK.hang=false;SPK.down=false;return}if(!SPK.down)return;SPK.down=false;if(performance.now()-SPK.t>=250||!P.driving||!T.out)return;
@@ -2459,7 +2465,7 @@ function step(dt){
  for(const v of Object.values(veh))if(v.kind==='crane'&&v.out)craneTick(v,dt);
  for(const v of Object.values(veh))if(v.kind==='carrier')ccTick(v,dt);
  for(const t of Object.values(trl))if(t.fk&&t.fk.kind==='carrier'&&(!veh[t.fk.id]||!t.fk.out))delete t.fk;   // a carrier sold or stored lets go of its container where it stood
- if(P.driving&&T.out&&T.kind==='carrier'&&((T.sp||0)>0||T.cw!==(T.cwOn?1:0))){if((thr||stIn)&&performance.now()-crSay>2500){crSay=performance.now();flash(T.sp>0?'The arm is down: raise it first (E).':'Wait: the sides are sliding.')}thr=0;T.v=0}
+ if(P.driving&&T.out&&T.kind==='carrier'&&((T.sp||0)>0||T.cw!==(T.cwOn?1:0))){if((thr||stIn)&&performance.now()-crSay>2500){crSay=performance.now();flash(T.sp>0?'Wait: the arm is down.':'Wait: the sides are sliding.')}thr=0;T.v=0}
  if(P.driving&&T.out&&T.kind==='crane'&&(T.ftOn||T.ft>0)){if((thr||stIn)&&performance.now()-crSay>2500){crSay=performance.now();flash(T.ftOn?'The feet are down. Press Space to fold the crane and lift them.':'Wait: the crane is folding.')}thr=0;stIn=0;T.v=0}
  if(JOY.on&&P.driving&&T.out){   /* touch: the vehicle goes where the stick points; pointing the opposite way means reverse (steering still works, mirrored) */
   if(CAMMODE==='follow'&&VROT()){}   /* the camera turns with the vehicle: the stick is the keys (up forward, down back, left and right steer), already set from it */
@@ -2632,7 +2638,7 @@ function step(dt){
  const cvH=P.pass&&P.pass.kind==='crane'&&P.seatSd===CSEAT?P.pass:null,cvD=cvH?KOF(cvH):KD,cvT=cvH||T;   // in the crane cab the panel shows the crane truck: its fuel gauge and what hangs on the hook
   $('vd').style.display=(P.driving&&T.out)||cvH?'block':'none';$('vdrv').style.display=cvH?'none':'';$('chang').style.display=cvH?'':'none';$('vn').textContent=cvT.name||'';$('fl').textContent=cvT.tank?cvT.fuel.toFixed(1)+' / '+cvD.fuel+' L ('+cvT.tank.toUpperCase()+' tank)':'No tank';$('fbar').style.width=(cvT.tank?cvT.fuel/cvD.fuel*100:0)+'%';$('fbar').style.background=cvT.fuel<cvD.fuel*.2?'#e0442e':'#6fb6ff';{const h=hlth(cvT);$('hl').textContent=h.toFixed(0)+'%'+(h<=0?' · broken down':'');$('hbar').style.width=h+'%';$('hbar').style.background=h<25?'#e0442e':h<50?'#ffa31a':'#57e389'}if(cvH)drawHang(cvH);else if(P.driving&&T.out&&T.kind==='carrier'){$('chang').style.display='';ccPanel(T)}
  if(P.driving&&T.out){const k=Math.abs(T.v)*KMH,fr=Math.min(1,k/DMAX);dial.n.setAttribute('transform','rotate('+(DA0+DSW*fr).toFixed(1)+' 60 58)');dial.p.setAttribute('stroke-dasharray',(fr*100).toFixed(1)+' 100');dial.t.textContent=Math.round(k);$('spd').textContent=rigOff()?'Off-road':''}
- {const cc=P.driving&&T&&T.out&&T.kind==='carrier',cr=(P.pass&&P.pass.kind==='crane'&&P.seatSd===CSEAT)||cc?'':'none';$('qb').style.display=cr;$('eb').style.display=cr;if($('qb')._c!==cc){$('qb')._c=cc;$('qb').innerHTML=cc?'Q<small>arm ↓</small>':'Q<small>hook ⟲</small>';$('eb').innerHTML=cc?'E<small>arm ↑</small>':'E<small>hook ⟳</small>';$('cb').innerHTML=cc?'C<small>mode</small>':'C<small>hitch</small>';$('vb').innerHTML=cc?'V<small>steer</small>':'V<small>select</small>'}$('rb').style.display=!P.driving&&!P.pass&&(holdBar()||barNear())?'':'none';{const f=!P.driving&&!P.pass,hb=$('hb');if(hb._f!==f){hb._f=f;hb.innerHTML=f?'✋<small>hand</small>':'␣<small>action</small>'}}if(TOUCHUI){padLayout(cr==='');lightBtns()}}   // Q / E touch buttons: only in the crane cab
+ {const cc=P.driving&&T&&T.out&&T.kind==='carrier',cr=(P.pass&&P.pass.kind==='crane'&&P.seatSd===CSEAT)||cc?'':'none';$('qb').style.display=cr;$('eb').style.display=cr;if($('qb')._c!==cc){$('qb')._c=cc;$('qb').innerHTML=cc?'Q<small>arm ⟷</small>':'Q<small>hook ⟲</small>';$('eb').innerHTML=cc?'E<small>arm →←</small>':'E<small>hook ⟳</small>';$('cb').innerHTML=cc?'C<small>mode</small>':'C<small>hitch</small>';$('vb').innerHTML=cc?'V<small>steer</small>':'V<small>select</small>'}$('rb').style.display=!P.driving&&!P.pass&&(holdBar()||barNear())?'':'none';{const f=!P.driving&&!P.pass,hb=$('hb');if(hb._f!==f){hb._f=f;hb.innerHTML=f?'✋<small>hand</small>':'␣<small>action</small>'}}if(TOUCHUI){padLayout(cr==='');lightBtns()}}   // Q / E touch buttons: only in the crane cab
  $('hk').style.display=P.driving&&T.out&&R.on?'':'none';$('hk').textContent=R.on?'Trailer: hitched (C to drop)':'No trailer (C hitch · V select)';
  const f=P.pass&&P.pass.gc?(IN?w2r(IN.o,...hookPt(P.pass)):hookPt(P.pass)):P.pass&&P.pass.kind==='crane'&&P.seatSd===CSEAT?hookPt(P.pass):P.driving&&T.out?[T.x+Math.cos(T.a)*(KD.ax*S+T.v*SPX*VM*.25),T.y+Math.sin(T.a)*(KD.ax*S+T.v*SPX*VM*.25)]:[P.x,P.y];
  if(IN&&!seeThru(IN.o)){const gm=interiorGeo(IN.o);cam.x=-4000;cam.y=gm.camY}else{const k=Math.min(1,dt*5);cam.x+=(f[0]-cam.x)*k;cam.y+=(f[1]-cam.y)*k}   /* in the crane cab it follows the hook. Inside: the camera sits on the middle of the room, at the zoom you had outside; everything around it is black. Outside it follows you */
@@ -3955,8 +3961,8 @@ function drawCarrierTop(v){const u=S,a=v.a,hw=ccHW(v),CC=v.color||'#e0a21c',sp=v
   g.beginPath();g.arc(-3.2*u,(y0+.2)*u,.1*u,0,7);inked('#2a2d33',.8)}   // the exhaust
  for(const sd of[-1,1]){const yc=sd*(hw-CCLEG/2);lamp(4.52,yc-.12,.1,.24,'#fff3b0');lamp(-4.62,yc-.12,.1,.24,'#e23b2e')}
  g.restore();
- // driving it with the arm on the way down: what it would lock onto (yellow), or where the container would land (green, red where it cannot)
- if(P.driving&&T===v&&ccWork(v)){if(held){const l=ccLand(v);if(l&&sp>0)hlBody(tBody(held,l.x,l.y,l.a),l.why?HLC.bad:HLC.put,1)}else{const c=ccUnder(v);if(c)hlBody(tBody(c),HLC.pick,0)}}}
+ // driving it in work mode: the container under it (yellow when the arm is its length, red when not), or where the one on the arm would land (green, red where it cannot)
+ if(P.driving&&T===v&&ccWork(v)&&!(v.sph>0)){if(held){const l=ccLand(v);if(l)hlBody(tBody(held,l.x,l.y,l.a),l.why?HLC.bad:HLC.put,1)}else{const c=ccUnder(v);if(c)hlBody(tBody(c),ccFitsArm(v,c)?HLC.pick:HLC.bad,0)}}}
 function drawKind0(v){const k=v.kind;if(k=='carrier'){drawCarrier(v);if(!veh[v.id])drawCarrierTop(v)}else if(k=='semi')drawTractor(v);else if(k=='dump')drawDump(v);else if(k=='crane'){drawCrane(v);if(!veh[v.id])drawCraneTop(v)}else if(k=='forklift')drawForklift(v);else if(k=='atv')drawAtv(v);else if(k=='car')drawCar(v);else if(k=='minibus')drawMinibus(v);else if(TKINDS[k]&&TKINDS[k].ts)drawFarmTractor(v);else drawPickup(v)}
 // a farm tractor from above (0.1.31): the big ribbed rear wheels under green mudguards, the cab between them, the long bonnet with its exhaust stack and grille, small steering front wheels on a swinging axle, the drawbar hitch at the back
 // the tractors' own looks (0.1.32): the big one is the classic (cab over big rear wheels, long bonnet); the small one a compact with a small rounded cab. All drawn in the big one's frame (rear axle at 0, front axle 2.3 units ahead) and scaled by ts, so their sizes and seats stay as they were
@@ -5052,25 +5058,29 @@ async function runChecks(opt){opt=opt||{};const dry=!!opt.dry,full=dry||opt.full
     for(let m=0;m<3;m++){if((v.sm||0)!==m)return'V did not reach '+CCSM[m];v.x=X;v.y=Y;v.a=0;v.v=0;v.st=0;K.up=1;K.right=1;chkRun(1.6);K.up=0;K.right=0;K.brake=1;chkRun(.6);K.brake=0;const l=loc(v.x,v.y,X,Y,0);r[m]={a:ang(v.a),y:l[1]/S};cycleTrailer()}
     if(!(r[0].a>0&&r[1].a>0&&r[2].a>0))return'not every mode turned right: '+[0,1,2].map(m=>CCSM[m]+' '+(r[m].a*57.3).toFixed(0)+'°').join(', ');
     if(!(r[0].a>r[1].a*1.3&&r[0].a>r[2].a*1.3))return'all-wheel does not turn tightest';if(!(r[2].y<r[1].y))return'with the rear wheels the middle did not swing out ('+r[2].y.toFixed(2)+' vs '+r[1].y.toFixed(2)+')';return true}finally{ccEnd(k0,L)}});
-  for(const ck of['ctrs','ctb','ctql'])t('carrier','drives over a '+TRL[ck].n.toLowerCase()+', Q lowers the arm and locks onto it, E lifts it, it goes along, and Q sets it down square on the grid',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';chkRun(.1);const c=ccCont(L,ck,v.x+8*S,v.y,0);if(ck==='ctb')c.cargo={type:'coal',amt:4};
+  const ccArm=()=>{ccSpace();chkRun(3)},ccLen=(v,l)=>{for(let i=0;i<4&&(v.spL||2)!==l;i++){const k=(v.spL||2)<l?'cq':'ce';K[k]=1;step(1/30);K[k]=0;step(1/30)}};   // Space: the arm goes down, locks or lets go, and comes up (2.5 s); Q / E pressed until the arm is l long
+  for(const ck of['ctrs','ctb','ctql'])t('carrier','drives over a '+TRL[ck].n.toLowerCase()+', Q / E set the arm to its length, Space lowers the arm, locks on and lifts it, it goes along, and Space sets it down square on the grid',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';chkRun(.1);const c=ccCont(L,ck,v.x+8*S,v.y,0);if(ck==='ctb')c.cargo={type:'coal',amt:4};
     K.up=1;for(let i=0;i<300&&v.x<c.x-.05*S;i++)step(1/30);K.up=0;K.brake=1;chkRun(1);K.brake=0;if(Math.abs(v.x-c.x)>.6*S)return'it could not drive over the container (stopped '+((c.x-v.x)/S).toFixed(1)+' short)';
-    K.cq=1;chkRun(2.2);K.cq=0;if(ccHeld(v)!==c)return'the arm did not lock on ('+note+')';if(Math.abs(KOF(v).hw-CCHW[1])>1e-9)return'not in work mode';
-    K.up=1;chkRun(.8);K.up=0;if(!(v.sp>0))return'the arm went up without E';if(Math.abs(v.v)>.01)return'it drove with the arm down';
-    K.ce=1;chkRun(2.2);K.ce=0;K.up=1;chkRun(1.5);K.up=0;K.brake=1;chkRun(1);K.brake=0;const d=Math.hypot(c.x-v.x,c.y-v.y);if(d>1e-6)return'the container did not go along ('+(d/S).toFixed(2)+' off)';
+    const hw=TRL[ck].hw;if(hw!==2){ccArm();if(ccHeld(v)||v.sp>0)return'the arm went down with the wrong length'}ccLen(v,hw);if(v.spL!==hw)return'Q / E did not set the arm to '+hw*2+' long ('+(v.spL*2)+')';
+    ccSpace();K.up=1;chkRun(.6);K.up=0;if(!(v.sp>0))return'Space did not lower the arm';if(Math.abs(v.v)>.01)return'it drove with the arm down';chkRun(3);if(ccHeld(v)!==c)return'the arm did not lock on ('+note+')';if(v.sp>0)return'the arm did not come back up';
+    K.cq=1;step(1/30);K.cq=0;step(1/30);if(v.spL!==hw)return'Q changed the arm with a container on it';
+    K.up=1;chkRun(1.5);K.up=0;K.brake=1;chkRun(1);K.brake=0;const d=Math.hypot(c.x-v.x,c.y-v.y);if(d>1e-6)return'the container did not go along ('+(d/S).toFixed(2)+' off)';
     v.x=Math.round(v.x/S)*S;v.y=Math.round(v.y/S)*S;v.a=0;c.x=v.x;c.y=v.y;
-    K.cq=1;chkRun(2.2);K.cq=0;if(ccHeld(v))return'not set down ('+note+')';if(Math.abs(c.x/S-Math.round(c.x/S))>1e-9||Math.abs(c.y/S-Math.round(c.y/S))>1e-9)return'set down off the squares';
-    if(ck==='ctb'&&!(c.cargo&&c.cargo.amt===4))return'its coal was not kept';K.ce=1;chkRun(2.2);K.ce=0;if(c.fk)return'it came up again';return true}finally{ccEnd(k0,L)}});
-  t('carrier','the arm only works in work mode and stopped; it locks onto nothing when no container lies straight between the legs',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';v.cwOn=false;v.cw=0;K.cq=1;chkRun(.6);K.cq=0;if(v.sp>0)return'the arm moved in transport mode';
-    v.cwOn=true;chkRun(2);v.v=2;K.cq=1;step(1/30);K.cq=0;if(v.sp>0)return'the arm moved while driving';v.v=0;
-    const c=ccCont(L,'ctr',v.x,v.y,Math.PI/2);if(!c.out)return'?';v.x=c.x;v.y=c.y;K.cq=1;chkRun(2.2);K.cq=0;if(ccHeld(v))return'it locked onto a container lying across';K.ce=1;chkRun(2.2);K.ce=0;return true}finally{ccEnd(k0,L)}});
+    ccArm();if(ccHeld(v))return'not set down ('+note+')';if(v.sp>0)return'the arm did not come back up';if(Math.abs(c.x/S-Math.round(c.x/S))>1e-9||Math.abs(c.y/S-Math.round(c.y/S))>1e-9)return'set down off the squares';
+    if(ck==='ctb'&&!(c.cargo&&c.cargo.amt===4))return'its coal was not kept';return true}finally{ccEnd(k0,L)}});
+  t('carrier','the arm only works in work mode and stopped; Q / E only stretch and draw it in, between the 3 container lengths; it locks onto nothing lying across',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';v.cwOn=false;v.cw=0;chkRun(.1);ccSpace();chkRun(.5);if(v.sp>0)return'the arm moved in transport mode';
+    v.cwOn=true;chkRun(2);v.spL=2;K.cq=1;chkRun(.6);K.cq=0;step(1/30);if(v.sp>0)return'Q lowered the arm';if(v.spL!==4)return'Q did not stretch it to large';K.cq=1;step(1/30);K.cq=0;step(1/30);if(v.spL!==4)return'it stretched past large';
+    for(const l of[2,1,1]){K.ce=1;step(1/30);K.ce=0;step(1/30);if(v.spL!==l)return'E did not draw it in to '+l*2+' long'}
+    v.v=2;ccSpace();step(1/30);if(v.sp>0)return'the arm moved while driving';v.v=0;
+    const c=ccCont(L,'ctr',v.x,v.y,Math.PI/2);v.x=c.x;v.y=c.y;ccLen(v,2);ccArm();if(ccHeld(v))return'it locked onto a container lying across';return true}finally{ccEnd(k0,L)}});
   t('carrier','sets a container onto a semi flatbed trailer standing between its legs and lifts it off again',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';chkRun(.1);const f=addTrl('sf');L.push(f);f.out=true;f.b=0;const d=TRL.sf;f.x=v.x-d.co*S;f.y=v.y;f.hx=f.x+d.bar*S;f.hy=f.y;
-    const c=ccCont(L,'ctr',v.x,v.y-6*S,0);v.y=c.y;v.x=c.x;K.cq=1;chkRun(2.2);K.cq=0;if(ccHeld(v)!==c)return'did not lock on';K.ce=1;chkRun(2.2);K.ce=0;
+    const c=ccCont(L,'ctr',v.x,v.y-6*S,0);v.y=c.y;v.x=c.x;ccLen(v,2);ccArm();if(ccHeld(v)!==c)return'did not lock on';
     const m=spanMid(f,1,2);v.x=m[0];v.y=m[1];step(1/30);if(badPose(v.x,v.y,v.a,[]))return'its legs do not clear the flatbed';
-    K.cq=1;chkRun(2.2);K.cq=0;if(ccHeld(v)||!c.onF||c.onF.e!==f)return'not set on the flatbed ('+note+')';K.ce=1;chkRun(2.2);K.ce=0;
-    K.cq=1;chkRun(2.2);K.cq=0;if(ccHeld(v)!==c||c.onF)return'not taken off the flatbed again';K.ce=1;chkRun(2.2);K.ce=0;return true}finally{ccEnd(k0,L)}});
+    ccArm();if(ccHeld(v)||!c.onF||c.onF.e!==f)return'not set on the flatbed ('+note+')';
+    ccArm();if(ccHeld(v)!==c||c.onF)return'not taken off the flatbed again';return true}finally{ccEnd(k0,L)}});
   t('carrier','the sides do not slide in with a container on the arm or between the legs; with no room they do not slide out',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';chkRun(.1);const c=ccCont(L,'ctr',v.x,v.y,0);v.x=c.x;v.y=c.y;
-    couple();if(!v.cwOn)return'the sides went in over a container';K.cq=1;chkRun(2.2);K.cq=0;K.ce=1;chkRun(2.2);K.ce=0;if(ccHeld(v)!==c)return'did not lift it';couple();if(!v.cwOn)return'the sides went in with a container on the arm';
-    K.cq=1;chkRun(2.2);K.cq=0;K.ce=1;chkRun(2.2);K.ce=0;v.x+=12*S;v.cwOn=false;v.cw=0;const w=addTrl('ctr');L.push(w);w.out=true;w.x=v.x;w.y=v.y+1.9*S;w.b=0;w.hx=w.x;w.hy=w.y;couple();if(v.cwOn)return'the sides slid out into a container beside it';return true}finally{ccEnd(k0,L)}});
+    couple();if(!v.cwOn)return'the sides went in over a container';ccLen(v,2);ccArm();if(ccHeld(v)!==c)return'did not lift it';couple();if(!v.cwOn)return'the sides went in with a container on the arm';
+    ccArm();v.x+=12*S;v.cwOn=false;v.cw=0;const w=addTrl('ctr');L.push(w);w.out=true;w.x=v.x;w.y=v.y+1.9*S;w.b=0;w.hx=w.x;w.hy=w.y;couple();if(v.cwOn)return'the sides slid out into a container beside it';return true}finally{ccEnd(k0,L)}});
   t('carrier','the save keeps its mode, steering, arm and the container on the arm',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';const c=ccCont(L,'ctr',v.x,v.y,0);c.fk=v;v.sm=2;v.sp=.4;v.spL=2;
     const d=JSON.parse(JSON.stringify(gameSave())),r=(d.e||[]).find(r=>r.k==='v'&&r.id===v.id),q=(d.e||[]).find(r=>r.k==='t'&&r.id===c.id);if(!r||!r.cc)return'no carrier state in the save';if(r.cc.o!==1||r.cc.m!==2||r.cc.p!==.4||r.cc.l!==2)return'wrong state saved: '+JSON.stringify(r.cc);if(!q||q.hg!==v.id)return'the container on the arm is not in the save';return true}finally{ccEnd(k0,L)}});
  }
