@@ -3986,16 +3986,24 @@ function tank(x0,x1,h,cg,cap,col,a=0,mark=1){const u=S,L=(x1-x0)*u,H=h*u,f=cg.ty
  const gx=x0*u+H*.75,gw=L-H*1.5,gh=Math.max(3,.17*u),gy=H*.42-gh/2;
  g.fillStyle='#16191d';g.beginPath();g.roundRect(gx,gy,gw,gh,gh/2);g.fill();
  if(f>0){g.fillStyle=f<.2?'#e0442e':'#3aa0ff';g.beginPath();g.roundRect(gx,gy,Math.max(gh,gw*f),gh,gh/2);g.fill()}
- if(mark){   // a fuel tank is marked as one: an orange hazard plate at each end and a diamond with FUEL in it
-  const pw=Math.min(.42*u,H*.9),ph=pw*.62;for(const X of[x0*u+H*.18,x1*u-H*.18-ph]){g.save();g.translate(X+ph/2,0);g.fillStyle='#f08a1c';g.fillRect(-ph/2,-pw/2,ph,pw);g.strokeStyle='#111';g.lineWidth=1;g.strokeRect(-ph/2,-pw/2,ph,pw);g.beginPath();g.moveTo(0,-pw/2);g.lineTo(0,pw/2);g.stroke();g.restore()}
-  const r=Math.min(H*.5,.34*u),cx=(x0+x1)/2*u+Math.min(L*.2,1.1*u);g.beginPath();g.moveTo(cx,-r);g.lineTo(cx+r,0);g.lineTo(cx,r);g.lineTo(cx-r,0);g.closePath();g.fillStyle='#d7261e';g.fill();g.strokeStyle='#fff';g.lineWidth=Math.max(1,r*.12);g.stroke();g.strokeStyle='#111';g.lineWidth=.8;g.stroke();
-  g.save();g.translate(cx,0);g.rotate(-Math.PI/2);g.fillStyle='#fff';g.font='800 '+Math.max(4,r*.42)+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('FUEL',0,r*.03);g.restore();g.textAlign='left';g.textBaseline='alphabetic'}}
+ if(mark){   // (0.1.46) a fuel tank is marked as one whatever its paint: yellow and black hazard stripes across both ends, and a big orange plate with a black flame on top
+  const sw=Math.min(.55*u,L*.16);g.save();g.beginPath();g.roundRect(x0*u,-H,L,2*H,H*.8);g.clip();for(const X of[x0*u,x1*u-sw])hazBand(X,-H,sw,2*H);g.restore();g.beginPath();g.roundRect(x0*u,-H,L,2*H,H*.8);g.strokeStyle=INK;g.lineWidth=1.1;g.stroke();
+  const r=Math.min(H*.62,.42*u),cx=(x0+x1)/2*u+Math.min(L*.18,1.1*u);fuelPlate(cx,0,r)}}
+// (0.1.46) yellow and black hazard stripes over a box (the ends of a fuel tank)
+function hazBand(x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='#f2c230';g.fillRect(x,y,w,h);g.fillStyle='#1d1d1f';const st=Math.max(4,w*.42);for(let k=-h-w;k<w+h;k+=st*2){g.beginPath();g.moveTo(x+k,y);g.lineTo(x+k+st,y);g.lineTo(x+k+st+h,y+h);g.lineTo(x+k+h,y+h);g.closePath();g.fill()}g.restore();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=.8;g.strokeRect(x,y,w,h)}
+// (0.1.46) the fuel plate: an orange square with a black border and a black flame, r its half-size
+function fuelPlate(cx,cy,r){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(cx-r+1.2,cy-r+1.6,2*r,2*r);g.fillStyle='#f08a1c';g.fillRect(cx-r,cy-r,2*r,2*r);g.strokeStyle='#111';g.lineWidth=Math.max(1,r*.1);g.strokeRect(cx-r*.86,cy-r*.86,r*1.72,r*1.72);
+ g.save();g.translate(cx,cy);g.rotate(-Math.PI/2);const k=r*.62;g.fillStyle='#111';g.beginPath();g.moveTo(0,k);g.bezierCurveTo(-k*.95,k*.95,-k*.85,-k*.1,-k*.15,-k);g.bezierCurveTo(-k*.1,-k*.45,k*.15,-k*.35,k*.2,-k*.75);g.bezierCurveTo(k*.75,-k*.2,k*.95,k*.85,0,k);g.closePath();g.fill();g.fillStyle='#f08a1c';g.beginPath();g.moveTo(0,k*.8);g.bezierCurveTo(-k*.4,k*.75,-k*.4,k*.2,-k*.05,-k*.1);g.bezierCurveTo(k*.1,k*.25,k*.45,k*.35,0,k*.8);g.closePath();g.fill();g.restore()}
+// (0.1.46) a liquid tank's mark, whatever its paint: a white band across the middle with a blue drop of water on it
+function waterBand(xc,H,w){g.fillStyle='#f2f4f7';g.fillRect(xc-w/2,-H*.97,w,H*1.94);g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=.8;g.strokeRect(xc-w/2,-H*.97,w,H*1.94);
+ for(const sy of[-1,1]){const cy=sy*H*.6,r=Math.min(w*.36,H*.3);g.save();g.translate(xc,cy);g.rotate(-Math.PI/2);g.fillStyle='#2f8fe0';g.beginPath();g.moveTo(0,-r*1.25);g.bezierCurveTo(r*.5,-r*.45,r,0,r,r*.25);g.arc(0,r*.25,r,0,Math.PI);g.bezierCurveTo(-r,0,-r*.5,-r*.45,0,-r*1.25);g.closePath();g.fill();g.strokeStyle='#103a66';g.lineWidth=.8;g.stroke();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(-r*.35,r*.25,r*.22,0,7);g.fill();g.restore()}}
 // a liquid tank, seen from above: a boxy tank with flat sides and small rounded corners, a grated walkway along the top with round hatches, a gauge, and a blue plate at each end
 function ltank(x0,x1,h,cg,cap,col,a=0){const u=S,L=(x1-x0)*u,H=h*u,f=cg.type&&cg.type!=='fuel'&&cg.amt>=.5?Math.min(1,cg.amt/cap):0,d=lit(a,0,-1),sd=d>=0?-1:1,m=Math.abs(d);
  g.beginPath();g.roundRect(x0*u,-H,L,2*H,H*.22);inked(col||'#d9dde3',1.1);
  g.fillStyle=BLK[Math.round(3+6*m)];g.fillRect(x0*u+H*.12,(sd<0?.55:-.95)*H,L-H*.24,H*.4);   // the side away from the sun
  g.fillStyle=WHT[Math.round(4+8*m)];g.fillRect(x0*u+H*.12,(sd<0?-.92:.62)*H,L-H*.24,H*.22);   // the side in the sun
  g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1.2;const nr=Math.max(2,Math.round((x1-x0)/1.3));for(let i=1;i<nr;i++){const X=(x0+(x1-x0)*i/nr)*u;g.beginPath();g.moveTo(X,-H*.97);g.lineTo(X,H*.97);g.stroke()}   // the ribs
+ {const nh=Math.max(1,Math.round((x1-x0)/1.6));waterBand(nh===1?(x0+(x1-x0)*.76)*u:(x0+x1)/2*u+(nh%2?.5*(x1-x0)/nh*u:0),H,Math.min(.6*u,L*.22))}   // (0.1.46) the white band with the water drop (between two hatches)
  const ww=H*.42;g.fillStyle='#5b6068';g.fillRect(x0*u+H*.3,-ww/2,L-H*.6,ww);g.strokeStyle='#2d3036';g.lineWidth=.8;g.strokeRect(x0*u+H*.3,-ww/2,L-H*.6,ww);   // the walkway
  g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=.6;g.beginPath();for(let X=x0*u+H*.3+3;X<x1*u-H*.3;X+=3){g.moveTo(X,-ww/2);g.lineTo(X,ww/2)}g.stroke();   // its grating
  const nh=Math.max(1,Math.round((x1-x0)/1.6));for(let i=0;i<nh;i++){const X=(x0+(x1-x0)*(i+.5)/nh)*u;g.beginPath();g.arc(X,0,ww*.62,0,7);inked('#9aa1aa',.9);g.fillStyle='#4a4f57';g.beginPath();g.arc(X,0,ww*.28,0,7);g.fill()}   // the hatches
