@@ -6438,7 +6438,7 @@ setInterval(()=>{const m=+SET.auto||0;if(m>0&&performance.now()-LASTAUTO>=m*6000
 addEventListener('pagehide',()=>{if(+SET.auto>0&&sNow()>30000&&canAuto())saveTo(SAVEK+'auto')});
 const fmtT=d=>d?new Date(d.t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+' · €'+Math.floor(d.cash):'empty';
 let PAUSED=false;
-const VER='0.1.47',VERSION='v'+VER+' · 3 Dec 2026';   // every push to git adds 1 to the last number (0.1.9 → 0.1.10 …); saves and multiplayer carry it
+const VER='0.1.48',VERSION='v'+VER+' · 3 Dec 2026';   // every push to git adds 1 to the last number (0.1.9 → 0.1.10 …); saves and multiplayer carry it
 // ---------- the menus: the main menu (before playing) and the Esc menu (while playing) share their pages ----------
 const UI={btn:'padding:8px 12px;border-radius:8px;border:1px solid #ffffff30;background:#243645;color:#fff;font-size:14px;cursor:pointer',
  inp:'padding:8px 10px;border-radius:8px;border:1px solid #ffffff30;background:#0f171e;color:#fff;font-size:15px;box-sizing:border-box'};
@@ -6661,7 +6661,7 @@ function mainMenu(view,msg,pre){MENU=true;document.body.classList.add('inmenu');
   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px">'+MB('mm-set','Settings')+MB('mm-how','How to play')+'</div><div style="text-align:center;font-size:11px;opacity:.45;margin-top:10px">'+VERSION+'</div>');
  if(msg)P.say(msg);const q=P.q;
  if(q('#mm-cont'))q('#mm-cont').onclick=()=>{const r=svGet(SAVEK+'auto');if(r&&!loadFrom(r))P.say('The autosave could not be loaded.')};
- q('#mm-new').onclick=()=>{o.remove();startColour(()=>{MENU=false;document.body.classList.remove('inmenu');netStart('host')})};
+ q('#mm-new').onclick=()=>{o.remove();chooseTown(t=>{if(t)applyStartLayout(t);startColour(()=>{MENU=false;document.body.classList.remove('inmenu');netStart('host')})})};
  q('#mm-load').onclick=()=>mainMenu('load');q('#mm-join').onclick=()=>mainMenu('join');q('#mm-set').onclick=()=>mainMenu('set');q('#mm-how').onclick=()=>mainMenu('how')}
 // ---------- sound: made in the browser (no files). The engine of what you drive, the boom's hydraulics, cargo pouring, money, clicks ----------
 // the sound channels, each with its own volume in Settings. Those marked later have no sounds yet: their slider is ready for them
@@ -6879,10 +6879,38 @@ applyUnits();   // the city starts turned: set every gate, zone and wall from wh
 const START_LAYOUT={garage:[0,1,1]};   // a new game: no roads, no buildings, only the player's garage, somewhere near the middle of the map, turned any way (this one only if no place is found); the player builds the rest (decided 19 Nov)
 // the old start (two rows of six along one street): /check sets every building down here for its run, so every building is still checked
 const TEST_LAYOUT={street:[2,5,8,11,14,17,20,23],row:6,at:{factory:[1,2,3],'power plant':[4,2,0],crusher:[7,2,0],sawmill:[10,2,3],'copper mine':[16,2,0],mine:[19,2,0],scrapper:[22,2,0],fountain:[28,2,0],foundry:[1,8,1],quarry:[7,8,2],'iron mine':[10,8,2],fuel:[16,8,3],shop:[19,8,2],garage:[22,8,3]},plants:{plant2:[13,2,0],plant3:[4,8,2],plant4:[13,8,2],plant5:[25,2,0]}};   // plants: the further power plants, so that every yard that needs power touches one
-function applyStartLayout(){const L=START_LAYOUT,acts=[],ns=Object.keys(TEST_LAYOUT.at);
+// ---- town presets (0.1.48): a new game can start on a ready-made town instead of the empty map. Its roads are laid and its buildings set down by the same steps the map's tools take (the Yards card, the Roads tool), so they are saved and shared like any other; every building comes as a construction site, as one built from the Yards card does, except the host's garage, which stands ready. Joining players still get their garage at a random free place
+// every powered yard touches a power plant (a shared wall or a corner). The main block: a plant in the middle of 3 x 3 lots, its gate on a short road out to the ring round the block, the quarry, crusher, iron mine, scrapper, copper mine, foundry and factory round it, each gate on the ring. The second block: a plant with the sawmill (3 x 4) on one side, the fountain (2 x 3) on the other and the lumberyard (5 x 3) under it (it needs no power yet: ready for when it does)
+// a building: [type, its lot's top-left tile, rot]; a road: [c1,r1,c2,r2], a straight run of tiles. Tiles are counted from the town's top-left corner
+const townMain=(c,r)=>({b:[['quarry',c,r,2],['crusher',c+3,r,2],['iron mine',c+6,r,2],['scrapper',c,r+3,1],['power plant',c+3,r+3,0],['copper mine',c+6,r+3,3],['foundry',c,r+6,3],['factory',c+6,r+6,3]],
+ rd:[[c-1,r-1,c+9,r-1],[c-1,r+9,c+9,r+9],[c-1,r-1,c-1,r+9],[c+9,r-1,c+9,r+9],[c+4,r+6,c+4,r+8]]});
+const townSecond=(a,b)=>({b:[['power plant',a,b,2],['sawmill',a+3,b,1],['fountain',a-2,b,1],['lumberyard',a-2,b+3,0]],
+ rd:[[a-3,b-1,a+6,b-1],[a-3,b+6,a+6,b+6],[a-3,b-1,a-3,b+6],[a+6,b-1,a+6,b+6]]});
+const townOf=(...q)=>({b:q.flatMap(x=>x.b||[]),rd:q.flatMap(x=>x.rd||[])});
+const TOWNS={
+ line:{n:'Line town',d:'Everything along one road: the coal mine faces the power plant\'s gate across it',w:22,h:18,
+  ...townOf(townMain(1,1),townSecond(12,11),{b:[['mine',4,11,2],['shop',12,7,0],['fuel',15,7,1]],rd:[[-3,10,24,10]]}),g:[18,6,1]},
+ grid:{n:'Grid town',d:'Both power blocks side by side on a grid of streets, the town round them',w:20,h:20,
+  ...townOf(townMain(1,1),townSecond(13,1),{b:[['mine',4,11,2],['shop',11,11,2],['fuel',14,11,3]],rd:[[0,10,19,10],[0,15,19,15],[0,10,0,15],[10,7,10,15],[19,7,19,15]]}),g:[1,16,3]},
+ village:{n:'Village',d:'A village street between the two power blocks',w:22,h:18,
+  ...townOf(townMain(1,1),townSecond(13,11),{b:[['mine',4,11,2],['shop',14,2,0],['fuel',11,6,3]],rd:[[10,5,21,5],[10,10,21,10],[21,5,21,10]]}),g:[11,1,1]}};
+const TOWNORD=['line','grid','village'];
+// builds a town with its top-left corner on tile (ox, oy): what could not be set down is returned (none on an empty map)
+function townBuild(T,ox,oy){const err=[],card=t=>yardCards().find(n=>ytype(n)===t);
+ for(const[t,c,r,rot]of T.b){const e=yardPick(card(t));if(e||!mapYard){err.push(t+': '+(e||'no card'));continue}mapYRot=rot;const f=yardFoot(mapYard,0,0,rot),k=mapYard,e2=yardPlace(c+ox-f.c0+1,r+oy-f.r0+1);if(e2){err.push(t+': '+e2);mapYard=null;continue}if(ytype(k)==='fuel')fuelKit(k)}
+ const RT=new Set();for(const[c1,r1,c2,r2]of T.rd)for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)RT.add(ck(c+ox,r+oy));
+ for(const k of RT){const[c,r]=k.split(',').map(Number);let m=0;for(const d of BDIR)if(RT.has(ck(c+d.dc,r+d.dr)))m|=d.b;if(pop4(m)<2)m=m&(NB|SB)?NB|SB:EB|WB;const i=PIECES.indexOf(m);if(i<0){err.push('road '+k);continue}netApplyAct(['r',c,r,i]);if(!RC.has(k))err.push('road '+k)}
+ {const[c,r,rot]=T.g,f=yardFoot('garage',0,0,rot);netApplyAct(['m','garage',c+ox-f.c0,r+oy-f.r0,rot]);if(isGone('garage'))err.push('garage')}
+ mapYard=null;mapMsg=null;return err}
+// the window a new game opens with: which map to start on
+function chooseTown(then){const B=(id,n,d)=>'<button id="'+id+'" style="display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:8px;border:1px solid #ffffff30;background:#0f171e;color:#eee;cursor:pointer;font:14px system-ui,sans-serif"><b style="font-size:15px">'+n+'</b><br><span style="opacity:.75;font-size:12px">'+d+'</span></button>';
+ const o=overlay(ovBox('Where do you start?','A ready-made town has its roads laid and every building set down as a construction site, two power plants with the yards that need power round them. Or start on an empty map and build it all yourself.',TOWNORD.map(k=>B('town-'+k,TOWNS[k].n,TOWNS[k].d)).join('')+B('town-own','Build your own','An empty map: only your garage. You build every road and building')));
+ for(const k of[...TOWNORD,'own'])o.querySelector('#town-'+k).onclick=()=>{o.remove();then(k==='own'?null:k)}}
+function applyStartLayout(town){const L=START_LAYOUT,acts=[],ns=Object.keys(TEST_LAYOUT.at);
  for(const n of ns){const p=parkAt(n);acts.push(['m',n,p[0],p[1],YU(n).rot])}   // every building is lifted off the map, every street goes, and only the garage is set down again
  for(const k of RC.keys()){const[c,r]=k.split(',').map(Number);acts.push(['d',c,r])}
- for(const a of acts)netApplyAct(a);netApplyAct(['m','garage',...(garageSpot()||L.garage)]);for(const n of ns)if(n!=='garage'&&BOBJ[n])wipeBuilding(n);   // what is not on the map starts from nothing
+ for(const a of acts)netApplyAct(a);if(!TOWNS[town])netApplyAct(['m','garage',...(garageSpot()||L.garage)]);for(const n of ns)if(n!=='garage'&&BOBJ[n])wipeBuilding(n);   // what is not on the map starts from nothing
+ if(TOWNS[town]){const T=TOWNS[town],e=townBuild(T,9-Math.floor(T.w/2),6-Math.floor(T.h/2));if(e.length)console.warn('town: '+e.join('; '))}   // a town (0.1.48): set down round the middle of the map
  START=startAt();const v=Object.values(veh).find(q=>q.starter);   // the starting pickup and the player stand in the garage lot again
  if(v){v.x=START.x;v.y=START.y;v.a=START.a;const kd=KOF(v),ca=[Math.cos(START.a),Math.sin(START.a)],o=(kd.b1-1.2)*S;P.driving=false;P.x=START.x+ca[0]*o-ca[1]*2.1*S;P.y=START.y+ca[1]*o+ca[0]*2.1*S;P.a=START.a;cam.x=P.x;cam.y=P.y}}
 SVREADY.then(()=>{

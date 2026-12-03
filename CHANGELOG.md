@@ -4,6 +4,11 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.48 · 3 Dec 2026
+- **Town presets.** New game first asks where you start: **Line town**, **Grid town**, **Village**, or **Build your own** (the empty map, as before). A town comes with its roads laid and every building set down as a construction site, as if built from the Yards card; the host's garage stands ready. Joining players still get their garage at a random free place.
+- **Every yard that needs power touches a power plant.** Each town has two: the main plant in the middle of a block of the quarry, crusher, iron mine, scrapper, copper mine, foundry and factory, its gate on its own road; the second with the sawmill, the fountain and the lumberyard (which needs no power yet). The coal mine stands across the road from the main plant's gate.
+- `tools/check.py` starts each town and checks every building stands, every powered yard touches a plant, every gate has a road and the roads are all joined.
+
 ## 0.1.47 · 3 Dec 2026
 - **Vehicles drive under the container carrier.** Only its legs stand on the ground now: in work mode (sides out) a semi with its trailers, a pickup or any vehicle that fits drives in between them, and the carrier drives over a parked vehicle the same way. Its legs stay solid; in transport mode the gap is too narrow for most vehicles, and while the arm is down the whole carrier is in the way. A container hanging on the arm does not stop a truck driving under it, so it can be set down onto the truck's flatbed.
 - **The carrier shows where its container will land only once it stands.** While it drives with a container on the arm, the green or red landing mark is hidden; stop and it appears.

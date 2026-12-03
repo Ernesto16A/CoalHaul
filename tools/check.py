@@ -6,7 +6,7 @@ in a test browser, on a new game, and prints what passed and what failed.
   python3 tools/check.py --shots DIR  # also save a picture of the map after the check
   python3 tools/check.py --keep-save  # also keep this version's save in tools/saves/ (do it once per version pushed)
 
-It also loads every save file in tools/saves/ (old versions of the game) and checks that
+It also starts each town preset and checks it, and loads every save file in tools/saves/ (old versions of the game) and checks that
 each one loads without errors, so a change that breaks old saves is caught.
 Exit code 0: everything passed. 1: something failed. 2: the check could not run.
 
@@ -51,6 +51,8 @@ async def main():
         await pg.wait_for_timeout(800)
         await pg.click('#mm-new')
         await pg.wait_for_timeout(300)
+        await pg.click('#town-own')   # the start window: build your own (the empty map)
+        await pg.wait_for_timeout(300)
         await pg.click('button[data-c]')
         await pg.click('#colok')   # the colour window: select, then Confirm
         await pg.wait_for_timeout(1500)
@@ -81,7 +83,30 @@ async def main():
             os.makedirs(shots, exist_ok=True)
             await pg.screenshot(path=os.path.join(shots, 'after-check.png'))
         await pg.close()
-        # 2. every old save loads
+        # 2. every town preset (0.1.48): all its buildings stand, every yard that needs power touches a power plant, every gate has a road, the roads are all joined, and the player starts in the host's garage
+        TOWN_JS = """()=>{const on=Object.keys(YB).filter(k=>!isGone(k)),pow=Object.keys(PWANT).filter(k=>!isGone(k)),bad=[];
+ for(const k of on){const l=LOTS[YB[k].li];for(const g of GATES(l)){let ok=false;for(const[k2,m]of RC){const[c,r]=k2.split(',').map(Number);if(!(gateBits(c,r)&m))continue;ok=ok||(g.side==='S'&&r*TS===l.y1&&c*TS>=g.a&&c*TS<g.b)||(g.side==='N'&&(r+1)*TS===l.y0&&c*TS>=g.a&&c*TS<g.b)||(g.side==='E'&&c*TS===l.x1&&r*TS>=g.a&&r*TS<g.b)||(g.side==='W'&&(c+1)*TS===l.x0&&r*TS>=g.a&&r*TS<g.b)}if(!ok)bad.push(k+' '+g.side)}}
+ const seen=new Set(),st=[[...RC.keys()][0]];while(st.length){const k=st.pop();if(!k||seen.has(k))continue;seen.add(k);const[c,r]=k.split(',').map(Number),m=RC.get(k);for(const d of BDIR)if(m&d.b){const n=ck(c+d.dc,r+d.dr);if(RC.has(n))st.push(n)}}
+ const sites=on.filter(k=>yardSite(k)&&ytype(k)!=='garage'&&ytype(k)!=='mine'&&BLD[k]&&BLD[k].built);
+ return{n:on.length,types:[...new Set(on.map(ytype))].length,nopower:pow.filter(k=>!pwLinks(k).length),gates:bad,roads:RC.size,joined:seen.size,built:sites,garage:!isGone('garage')&&!!IN&&IN.o.n==='garage'}}"""
+        for town in ['line', 'grid', 'village']:
+            errs = []
+            pg = await new_page(b, errs)
+            await pg.goto(GAME)
+            await pg.wait_for_timeout(800)
+            await pg.click('#mm-new')
+            await pg.wait_for_timeout(300)
+            await pg.click('#town-' + town)
+            await pg.wait_for_timeout(300)
+            await pg.click('button[data-c]')
+            await pg.click('#colok')
+            await pg.wait_for_timeout(1500)
+            t = await pg.evaluate(TOWN_JS)
+            good = not errs and t['n'] == 16 and t['types'] == 15 and not t['nopower'] and not t['gates'] and t['roads'] > 0 and t['joined'] == t['roads'] and not t['built'] and t['garage']
+            print('  %s town %-8s %d buildings, %d road tiles (%d joined)%s%s%s%s%s' % ('✓' if good else '✗', town, t['n'], t['roads'], t['joined'], '; no power: ' + ', '.join(t['nopower']) if t['nopower'] else '', '; no road at the gate: ' + ', '.join(t['gates']) if t['gates'] else '', '; not a site: ' + ', '.join(t['built']) if t['built'] else '', '' if t['garage'] else '; the player is not in the garage', '; ' + '; '.join(errs[:3]) if errs else ''))
+            ok = ok and good
+            await pg.close()
+        # 3. every old save loads
         saves = sorted(glob.glob(os.path.join(ROOT, 'tools', 'saves', '*.json')))
         for f in saves:
             errs = []
