@@ -972,7 +972,8 @@ function badPose(tx,ty,ta,pz){
  for(let i=0;i+1<ch.length;i++){if(TRL[ch[i].kind].cls==='dolly'||TRL[ch[i+1].kind].cls==='dolly')continue;if(boxHit(Rb[i],Rb[i+1]))return true}   /* (0.1.37) neighbours too, except a dolly and what it carries or follows: a small trailer hitched behind a semi trailer no longer folds in under it */
  const mine=new Set(ch);
  for(const o of Object.values(veh)){if(!o.out||o===T||o.on||o.fk)continue;{const dk=gdeck(o);if(dk&&(T.on&&T.on.t===dk||rampCorr(T,tx,ty,ta,dk,pz)))continue}   /* a vehicle riding on a ramp trailer is carried by it: other vehicles (the truck backing under its nose) never collide with it */
- const ob=vBody(o);if(boxHit(Tb,ob)||Rb.some(b=>boxHit(b,ob)))return true}
+ const ob=vBody(o);if(T.kind==='carrier'||o.kind==='carrier'){const me=T.kind==='carrier'?ccLegs(T,tx,ty,ta):[Tb,...Rb],it=o.kind==='carrier'?ccOver(o):[ob];if(me.some(x=>it.some(y=>boxHit(x,y))))return true;continue}   /* (0.1.47) only a carrier's legs stand on the ground: any vehicle drives in between them (a semi, a flatbed, a pickup), and the carrier drives over a vehicle that fits */
+ if(boxHit(Tb,ob)||Rb.some(b=>boxHit(b,ob)))return true}
  for(const t of Object.values(trl)){if(!t.out||t.ld||t.onF||t.fk||mine.has(t)||t.glue===T.id||(T.on&&T.on.t===t)||rampCorr(T,tx,ty,ta,t,pz)||(ch.length&&trlCorr(ch[ch.length-1],pz[ch.length-1][0],pz[ch.length-1][1],pz[ch.length-1][2],t)))continue;
   if(T.kind==='carrier'){const tb=tBody(t);if(ccLegs(T,tx,ty,ta).some(b=>boxHit(b,tb)))return true;continue}   /* (0.1.44) only the carrier's legs stand on the ground: it drives over a container, a flatbed or a trailer that fits between them */
   if(TRL[t.kind].ramp&&(t.rp||0)>.02){const d=TRL[t.kind],rb={ox:t.x,oy:t.y,a:t.b,x0:d.co-d.hw-d.rl*t.rp,x1:d.co-d.hw,h:.9};if(boxHit(Tb,rb)||Rb.some(b=>boxHit(b,rb)))return true}   /* a lowered ramp is solid unless a vehicle is lined up to drive on it */
@@ -1904,6 +1905,7 @@ const ccLenN=l=>{const i=CCLEN.indexOf(l);return i<0?'':CCLN[i]},ccFitsArm=(v,t)
 const ccHW=v=>CCHW[0]+(CCHW[1]-CCHW[0])*(v.cw||0),ccWork=v=>!!v.cwOn&&(v.cw||0)>=1;
 const ccLegs=(v,x=v.x,y=v.y,a=v.a)=>{const k=KOF(v),c=ccHW(v)-CCLEG/2;return[-1,1].map(sd=>{const w=wld(0,sd*c*S,x,y,a);return{ox:w[0],oy:w[1],a,x0:k.b0,x1:k.b1,h:CCLEG/2}})};   // only the legs stand on the ground: what lies between them is driven over
 const ccHeld=v=>Object.values(trl).find(t=>t.fk===v)||null;
+const ccOver=v=>(v.sp||0)>0?[vBody(v)]:ccLegs(v);   // what of a carrier other vehicles run into: its legs, or all of it while its arm is down between them
 let ccSaid=0;const ccSay=m=>{if(performance.now()-ccSaid>2500){ccSaid=performance.now();flash(m)}};
 // the container lined up under the arm: on the ground or on a flatbed, its middle within 0.6 of a unit along and 0.35 across of the carrier's middle, turned the same way (either end first)
 function ccUnder(v){let b=null,bd=1e9;for(const t of Object.values(trl)){if(!t.out||t.fk||t.ld||t.coupled||!isCont(t)||t.fo)continue;const l=loc(t.x,t.y,v.x,v.y,v.a);if(Math.abs(l[0])>.6*S||Math.abs(l[1])>.35*S||Math.abs(Math.sin(ang(t.b-v.a)))>.13)continue;const d=Math.hypot(l[0],l[1]);if(d<bd){bd=d;b=t}}return b}
@@ -4151,7 +4153,7 @@ function drawCarrierTop(v){const u=S,a=v.a,hw=ccHW(v),CC=v.color||'#e0a21c',sp=v
  for(const sd of[-1,1]){const yc=sd*(hw-CCLEG/2);lamp(4.52,yc-.12,.1,.24,'#fff3b0');lamp(-4.62,yc-.12,.1,.24,'#e23b2e')}
  g.restore();
  // driving it in work mode: the container under it (yellow when the arm is its length, red when not), or where the one on the arm would land (green, red where it cannot)
- if(P.driving&&T===v&&ccWork(v)&&!(v.sph>0)){if(held){const l=ccLand(v);if(l)hlBody(tBody(held,l.x,l.y,l.a),l.why?HLC.bad:HLC.put,1)}else{const c=ccUnder(v);if(c)hlBody(tBody(c),ccFitsArm(v,c)?HLC.pick:HLC.bad,0)}}}
+ if(P.driving&&T===v&&ccWork(v)&&!(v.sph>0)){if(held){const l=Math.abs(v.v)<=.3&&ccLand(v);   /* (0.1.47) where the container on the arm would land shows only once the carrier stands */if(l)hlBody(tBody(held,l.x,l.y,l.a),l.why?HLC.bad:HLC.put,1)}else{const c=ccUnder(v);if(c)hlBody(tBody(c),ccFitsArm(v,c)?HLC.pick:HLC.bad,0)}}}
 function drawKind0(v){const k=v.kind;if(k=='carrier'){drawCarrier(v);if(!veh[v.id])drawCarrierTop(v)}else if(k=='semi')drawTractor(v);else if(k=='dump')drawDump(v);else if(k=='crane'){drawCrane(v);if(!veh[v.id])drawCraneTop(v)}else if(k=='forklift')drawForklift(v);else if(k=='atv')drawAtv(v);else if(k=='car')drawCar(v);else if(k=='minibus')drawMinibus(v);else if(TKINDS[k]&&TKINDS[k].ts)drawFarmTractor(v);else drawPickup(v)}
 // a farm tractor from above (0.1.31): the big ribbed rear wheels under green mudguards, the cab between them, the long bonnet with its exhaust stack and grille, small steering front wheels on a swinging axle, the drawbar hitch at the back
 // the tractors' own looks (0.1.32): the big one is the classic (cab over big rear wheels, long bonnet); the small one a compact with a small rounded cab. All drawn in the big one's frame (rear axle at 0, front axle 2.3 units ahead) and scaled by ts, so their sizes and seats stay as they were
@@ -5365,6 +5367,13 @@ async function runChecks(opt){opt=opt||{};const dry=!!opt.dry,full=dry||opt.full
   t('carrier','the sides do not slide in with a container on the arm or between the legs; with no room they do not slide out',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';chkRun(.1);const c=ccCont(L,'ctr',v.x,v.y,0);v.x=c.x;v.y=c.y;
     couple();if(!v.cwOn)return'the sides went in over a container';ccLen(v,2);ccArm();if(ccHeld(v)!==c)return'did not lift it';couple();if(!v.cwOn)return'the sides went in with a container on the arm';
     ccArm();v.x+=12*S;v.cwOn=false;v.cw=0;const w=addTrl('ctr');L.push(w);w.out=true;w.x=v.x;w.y=v.y+1.9*S;w.b=0;w.hx=w.x;w.hy=w.y;couple();if(v.cwOn)return'the sides slid out into a container beside it';return true}finally{ccEnd(k0,L)}});
+  t('carrier','any vehicle drives in between its legs in work mode (a semi drives right under it) and it drives over a parked one; its legs stay solid, and so does all of it in transport mode or with the arm down',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';chkRun(.1);
+    const s=addVeh('semi',{});L.push(s);s.out=true;s.fuel=KOF(s).fuel;s.v=0;s.a=0;s.x=v.x-10*S;s.y=v.y;setActive(s);P.driving=true;K.up=1;for(let i=0;i<900&&s.x<v.x;i++)step(1/30);K.up=0;K.brake=1;chkRun(1);K.brake=0;if(s.x<v.x-.2*S)return'the semi could not drive under it (stopped '+((v.x-s.x)/S).toFixed(1)+' short)';
+    s.v=0;s.x=v.x;s.y=v.y;const at=(dy,why)=>{if(!badPose(s.x,s.y+dy*S,0,[]))return why;return null};
+    if(badPose(s.x,s.y,0,[]))return'a semi under it is in the way';{const w=at(1.2,'the semi ran through a leg');if(w)return w}
+    v.sp=.5;{const w=at(0,'the semi ran into the arm while it is down');v.sp=0;if(w)return w}
+    v.cwOn=false;v.cw=0;KOF(v).hw=ccHW(v);{const w=at(0,'in transport mode the semi fits between its legs');v.cwOn=true;v.cw=1;KOF(v).hw=ccHW(v);if(w)return w}
+    const p=addVeh('pickup',{});L.push(p);p.out=true;p.a=0;p.v=0;s.x-=20*S;p.x=v.x+7*S;p.y=v.y;setActive(v);P.driving=true;K.up=1;for(let i=0;i<600&&v.x<p.x;i++)step(1/30);K.up=0;K.brake=1;chkRun(1);K.brake=0;if(v.x<p.x-.2*S)return'it could not drive over a parked pickup (stopped '+((p.x-v.x)/S).toFixed(1)+' short)';return true}finally{ccEnd(k0,L)}});
   t('carrier','very slow, with one engine: 10 km/h in transport mode, 5 km/h in work mode, backing up too, on the road or off it; it drives up a long semi ramp trailer in transport mode, not in work mode',()=>{const k0=ccK0(),L=[];try{const v=ccNew(L);if(!v)return'no open ground';v.cwOn=false;v.cw=0;if(!TKINDS.carrier.offroad)return'it slows down off the road';
     const top=k=>{let m=0;K[k]=1;for(let i=0;i<300;i++){step(1/30);m=Math.max(m,Math.abs(v.v))}K[k]=0;K.brake=1;chkRun(1);K.brake=0;return Math.round(m*KMH*10)/10};
     const a=top('up'),b=top('down');if(a!==10||b!==10)return'transport mode: '+a+' km/h ahead, '+b+' backing up';couple();chkRun(2);const c=top('up');if(c!==5)return'work mode: '+c+' km/h';couple();chkRun(2);
@@ -6429,7 +6438,7 @@ setInterval(()=>{const m=+SET.auto||0;if(m>0&&performance.now()-LASTAUTO>=m*6000
 addEventListener('pagehide',()=>{if(+SET.auto>0&&sNow()>30000&&canAuto())saveTo(SAVEK+'auto')});
 const fmtT=d=>d?new Date(d.t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+' · €'+Math.floor(d.cash):'empty';
 let PAUSED=false;
-const VER='0.1.46',VERSION='v'+VER+' · 2 Dec 2026';   // every push to git adds 1 to the last number (0.1.9 → 0.1.10 …); saves and multiplayer carry it
+const VER='0.1.47',VERSION='v'+VER+' · 3 Dec 2026';   // every push to git adds 1 to the last number (0.1.9 → 0.1.10 …); saves and multiplayer carry it
 // ---------- the menus: the main menu (before playing) and the Esc menu (while playing) share their pages ----------
 const UI={btn:'padding:8px 12px;border-radius:8px;border:1px solid #ffffff30;background:#243645;color:#fff;font-size:14px;cursor:pointer',
  inp:'padding:8px 10px;border-radius:8px;border:1px solid #ffffff30;background:#0f171e;color:#fff;font-size:15px;box-sizing:border-box'};

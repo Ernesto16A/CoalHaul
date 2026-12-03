@@ -4,6 +4,11 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.47 · 3 Dec 2026
+- **Vehicles drive under the container carrier.** Only its legs stand on the ground now: in work mode (sides out) a semi with its trailers, a pickup or any vehicle that fits drives in between them, and the carrier drives over a parked vehicle the same way. Its legs stay solid; in transport mode the gap is too narrow for most vehicles, and while the arm is down the whole carrier is in the way. A container hanging on the arm does not stop a truck driving under it, so it can be set down onto the truck's flatbed.
+- **The carrier shows where its container will land only once it stands.** While it drives with a container on the arm, the green or red landing mark is hidden; stop and it appears.
+- New self-check: a semi drives under the carrier, its legs and lowered arm stay solid, and the carrier drives over a parked pickup.
+
 ## 0.1.46 · 3 Dec 2026
 - **The revs climb steadily and slower.** The engine pulls the same all through a gear (no more torque curve), so the revs rise at an even pace, and the pull is half of 0.1.45's. Each gear now lasts about 1.1 to 1.8 s. Times to 90% of top speed: pickup about 6 s, dump truck about 7.5 s (10.5 s full), semi about 9.5 s, container carrier about 4.5 s. The revs never jump up faster than 1.5 times the idle-to-red-line range a second, so pulling away they climb instead of leaping.
 - **Shipping containers fold open for crates and items.** On the ground, click a shipping container and both side walls fold down flat. The floor and the two walls then hold 12 item slots for each 2x2 place, three times a flatbed place's 4. A small container takes 12 crates or items, a medium one 24 and a large one 48 (up to 432 items in crates of 9).
