@@ -3983,12 +3983,13 @@ function tank(x0,x1,h,cg,cap,col,a=0,mark=1){const u=S,L=(x1-x0)*u,H=h*u,f=cg.ty
  g.fillStyle=WHT[Math.round(5+9*m)];g.beginPath();g.roundRect(x0*u+H*.45,(sd<0?-.8:.52)*H,L-H*.9,H*.28,H*.14);g.fill();   // and the sun runs along the near side
  g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=2;for(const x of[.28,.72]){const X=(x0+(x1-x0)*x)*u;g.beginPath();g.moveTo(X,-H*.94);g.lineTo(X,H*.94);g.stroke()}   // straps
  g.fillStyle='#5d636c';g.beginPath();g.arc((x0+x1)/2*u,-H*.08,H*.2,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=.8;g.stroke();g.fillStyle='#b9bec7';g.beginPath();g.arc((x0+x1)/2*u,-H*.08,H*.1,0,7);g.fill();   // filler cap
- const gx=x0*u+H*.75,gw=L-H*1.5,gh=Math.max(3,.17*u),gy=H*.42-gh/2;
- g.fillStyle='#16191d';g.beginPath();g.roundRect(gx,gy,gw,gh,gh/2);g.fill();
- if(f>0){g.fillStyle=f<.2?'#e0442e':'#3aa0ff';g.beginPath();g.roundRect(gx,gy,Math.max(gh,gw*f),gh,gh/2);g.fill()}
+ const sw=mark?Math.min(.55*u,L*.16):0;
  if(mark){   // (0.1.46) a fuel tank is marked as one whatever its paint: yellow and black hazard stripes across both ends, and a big orange plate with a black flame on top
-  const sw=Math.min(.55*u,L*.16);g.save();g.beginPath();g.roundRect(x0*u,-H,L,2*H,H*.22);g.clip();for(const X of[x0*u,x1*u-sw])hazBand(X,-H,sw,2*H);g.restore();g.beginPath();g.roundRect(x0*u,-H,L,2*H,H*.22);g.strokeStyle=INK;g.lineWidth=1.1;g.stroke();
-  const r=Math.min(H*.62,.42*u),cx=(x0+x1)/2*u+Math.min(L*.18,1.1*u);fuelPlate(cx,0,r)}}
+  g.save();g.beginPath();g.roundRect(x0*u,-H,L,2*H,H*.22);g.clip();for(const X of[x0*u,x1*u-sw])hazBand(X,-H,sw,2*H);g.restore();g.beginPath();g.roundRect(x0*u,-H,L,2*H,H*.22);g.strokeStyle=INK;g.lineWidth=1.1;g.stroke();
+  const r=Math.min(H*.5,.4*u),cx=(x0+x1)/2*u+Math.min(L*.18,1.1*u);fuelPlate(cx,-H*.3,r);   // (0.1.46) the plate on the upper half, off the gauge
+  {const hx=x0*u+sw+Math.max(H*.32,4),hy=-H*.5,hr=Math.max(2.4,H*.2);g.fillStyle='#2b2e33';g.beginPath();g.arc(hx,hy,hr*1.35,0,7);g.fill();g.beginPath();g.arc(hx,hy,hr,0,7);inked('#9aa1aa',.9);g.fillStyle='#4a4f57';g.beginPath();g.arc(hx,hy,hr*.5,0,7);g.fill();g.strokeStyle='#d7261e';g.lineWidth=Math.max(1.4,hr*.45);g.lineCap='round';g.beginPath();g.moveTo(hx+hr*.9,hy);g.lineTo(hx+hr*2.1,hy);g.stroke();g.lineCap='butt'}}   // (0.1.46) the hose coupling at the other end: a capped outlet with a red valve handle
+ {const e=Math.max(H*.75,sw+3),gx=x0*u+e,gw=L-2*e,gh=Math.max(3,.17*u),gy=H*.42-gh/2;if(gw>gh){g.fillStyle='#16191d';g.beginPath();g.roundRect(gx,gy,gw,gh,gh/2);g.fill();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=.6;g.stroke();
+  if(f>0){g.fillStyle=f<.2?'#e0442e':'#3aa0ff';g.beginPath();g.roundRect(gx,gy,Math.max(gh,gw*f),gh,gh/2);g.fill()}}}}   // the gauge, drawn last so nothing covers it, between the hazard stripes
 // (0.1.46) yellow and black hazard stripes over a box (the ends of a fuel tank)
 function hazBand(x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='#f2c230';g.fillRect(x,y,w,h);g.fillStyle='#1d1d1f';const st=Math.max(4,w*.42);for(let k=-h-w;k<w+h;k+=st*2){g.beginPath();g.moveTo(x+k,y);g.lineTo(x+k+st,y);g.lineTo(x+k+st+h,y+h);g.lineTo(x+k+h,y+h);g.closePath();g.fill()}g.restore();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=.8;g.strokeRect(x,y,w,h)}
 // (0.1.46) the fuel plate: an orange square with a black border and a black flame, r its half-size
