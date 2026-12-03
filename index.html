@@ -4758,7 +4758,7 @@ function drawMap(mx,my,mw,mh,s,big,full){
   // vehicles out on the map, and the player (an arrow showing where he looks)
   for(const k in veh){const v=veh[k];if(v.out&&v!==T){g.save();g.translate(v.x*s,v.y*s);g.rotate(v.a);g.scale(sc,sc);g.fillStyle='#d8dbe2';g.fillRect(-2.5,-1.4,5,2.8);g.restore()}}
   if(NET.room)for(const p of NET.room.peers()){if(p.sameTab||p.kind!=='viewer'||!p.presence||p.presence.in||typeof p.presence.x!=='number')continue;g.save();g.translate(p.presence.x*s,p.presence.y*s);g.rotate(p.presence.a||0);g.scale(sc,sc);g.fillStyle='hsl('+(p.presence.hue||200)+',80%,60%)';g.strokeStyle='#0b120c';g.lineWidth=1;g.beginPath();g.moveTo(5,0);g.lineTo(-3.5,3.4);g.lineTo(-1.6,0);g.lineTo(-3.5,-3.4);g.closePath();g.fill();g.stroke();g.restore()}   // the other players on the maps
-  drawMarksM(s,sc);   // (0.1.46) pins and pings
+  gpsDraw(s,Math.max(2,2.4*sc*(full?1.2:1)));drawMarksM(s,sc);   // (0.1.46) the GPS line to pin 1, pins and pings
   const px=px0*s,py=py0*s,pa=IN?me[2]:dr?T.a:P.a;
   g.save();g.translate(px,py);g.rotate(pa);g.scale(sc,sc);g.fillStyle=dr?'#ff5a3c':'#ffffff';g.strokeStyle='#0b120c';g.lineWidth=1;g.beginPath();g.moveTo(5,0);g.lineTo(-3.5,3.4);g.lineTo(-1.6,0);g.lineTo(-3.5,-3.4);g.closePath();g.fill();g.stroke();g.restore();
   g.restore();g.restore()}
@@ -4787,8 +4787,28 @@ function pinGlyph(x,y,n,k,col){g.save();g.translate(x,y);g.scale(k,k);g.fillStyl
 // a ping: rings going out from the point, fading over PINGT seconds, and who sent it; k as above
 function pingGlyph(q,k,label){const a=Math.max(0,(performance.now()-q.t0)/1000),f=Math.max(0,1-a/PINGT);g.save();g.translate(q.x,q.y);g.scale(k,k);g.globalAlpha=Math.min(1,f*1.5);for(let i=0;i<3;i++){const ph=((a*1.1+i/3)%1);g.strokeStyle=q.col;g.lineWidth=3*(1-ph)+.8;g.globalAlpha=Math.min(1,f*1.5)*(1-ph);g.beginPath();g.arc(0,0,6+ph*30,0,7);g.stroke()}g.globalAlpha=Math.min(1,f*1.5);g.fillStyle=q.col;g.beginPath();g.arc(0,0,5,0,7);g.fill();g.strokeStyle='#14181d';g.lineWidth=1.5;g.stroke();
  if(label){g.font='bold 11px sans-serif';g.textAlign='center';const w=g.measureText(q.nm).width+10;g.fillStyle='rgba(12,16,20,.8)';g.beginPath();g.roundRect(-w/2,-34,w,16,5);g.fill();g.fillStyle='#fff';g.fillText(q.nm,0,-22);g.textAlign='left'}g.restore()}
+// ---- the GPS (0.1.46, user): a line along the asphalt roads from you to pin 1, on the minimap and the big map, shown only when pin 1 can be reached on asphalt.
+//  The roads are tiles: RC holds the sides a street tile joins, WT the tiles the big pieces (big curve, big T, big crossroads) take, joined to each other and to the streets pointing into them.
+//  RKIND: a road tile's kind; every road is asphalt for now, and later road kinds set theirs here, so the GPS keeps to asphalt.
+//  The ends: the road tile you are on or nearest within GPSR; inside a yard, the road tiles outside its gates. The same for pin 1
+const RKIND=new Map(),GPSR=1.5*TS,GPSMAX=40000;const roadKind=k=>RC.has(k)||WT.has(k)?(RKIND.get(k)||'asphalt'):null,isAsph=k=>roadKind(k)==='asphalt';
+const GOPP={1:4,4:1,2:8,8:2},GDIR=[[1,0,EB],[-1,0,WB],[0,1,SB],[0,-1,NB]];
+function gpsNext(k){const[c,r]=k.split(',').map(Number),o=[],m=RC.get(k)||0,st=RC.has(k);for(const[dc,dr,b]of GDIR){const n=ck(c+dc,r+dr);if(!isAsph(n))continue;const mn=RC.get(n)||0;if(st){if(!(m&b))continue;if(RC.has(n)&&!(mn&GOPP[b]))continue;o.push(n)}else if(WT.has(n)||(mn&GOPP[b]))o.push(n)}return o}
+const gateTile=(l,q)=>{const md=Math.floor((q.a+q.b)/2/TS);return q.side==='S'?[md,l.r1]:q.side==='N'?[md,l.r0-1]:q.side==='E'?[l.c1,md]:[l.c0-1,md]};   // the tile just outside a gate
+function gpsEnds(x,y){for(let i=0;i<LOTS.length;i++){const l=LOTS[i];if(!(x>=l.x0&&x<l.x1&&y>=l.y0&&y<l.y1))continue;const k=LOTK[i];if(k&&YU(k)&&isGone(k))continue;return GATES(l).map(q=>ck(...gateTile(l,q))).filter(isAsph)}
+ const c0=Math.floor(x/TS),r0=Math.floor(y/TS);let b=null,bd=GPSR;for(let c=c0-2;c<=c0+2;c++)for(let r=r0-2;r<=r0+2;r++){const k=ck(c,r);if(!isAsph(k))continue;const d=Math.hypot((c+.5)*TS-x,(r+.5)*TS-y);if(d<=bd){bd=d;b=k}}return b?[b]:[]}
+// the route: the tiles from an end at me to an end at the pin (null: none on asphalt)
+function gpsFind(from,to){const A=gpsEnds(from[0],from[1]),B=new Set(gpsEnds(to[0],to[1]));if(!A.length||!B.size)return null;const prev=new Map(A.map(k=>[k,null])),q=A.slice();let hit=null;
+ for(let i=0;i<q.length&&i<GPSMAX;i++){const k=q[i];if(B.has(k)){hit=k;break}for(const n of gpsNext(k))if(!prev.has(n)){prev.set(n,k);q.push(n)}}
+ if(!hit)return null;const o=[];for(let k=hit;k!=null;k=prev.get(k))o.push(k);return o.reverse()}
+const GPS={key:'',t:0,path:null};
+// the line to draw (world points: me, the tiles' middles, pin 1), worked out again at most every 0.4 s or when the road map changes
+function gpsLine(){if(!PINS.length)return null;const me=mapMe(),p=PINS[0],now=performance.now(),key=Math.floor(me[0]/TS)+','+Math.floor(me[1]/TS)+'|'+p.x+','+p.y+'|'+RC.size+','+WT.size+','+RKIND.size;
+ if(key!==GPS.key||now-GPS.t>400){GPS.key=key;GPS.t=now;const T=gpsFind(me,[p.x,p.y]);GPS.path=T?[[me[0],me[1]],...T.map(k=>{const[c,r]=k.split(',').map(Number);return[(c+.5)*TS,(r+.5)*TS]}),[p.x,p.y]]:null}return GPS.path}
+// drawn on a map (s: map pixels per world unit) or, in the Map tab's live view, in the world (s=1, w: the line's width)
+function gpsDraw(s,w){const L=gpsLine();if(!L||L.length<2)return;g.save();g.lineJoin='round';g.lineCap='round';const path=()=>{g.beginPath();L.forEach((q,i)=>i?g.lineTo(q[0]*s,q[1]*s):g.moveTo(q[0]*s,q[1]*s))};path();g.strokeStyle='rgba(10,20,30,.75)';g.lineWidth=w*1.8;g.stroke();path();g.strokeStyle='#4fd1ff';g.lineWidth=w;g.stroke();g.restore()}
 // in the world (and the Map tab's live view): pins and pings at their points, the same size on the screen at any zoom
-function drawMarksW(){const k=1/Z;PINS.forEach((q,i)=>pinGlyph(q.x,q.y,i+1,k,myMarkCol()));for(const q of PING.show)pingGlyph(q,k,true)}
+function drawMarksW(){const k=1/Z;if(LIVEMAP)gpsDraw(1,6/Z);PINS.forEach((q,i)=>pinGlyph(q.x,q.y,i+1,k,myMarkCol()));for(const q of PING.show)pingGlyph(q,k,true)}
 // on the minimap and the drawn map (s: map pixels per world unit, sc: how big)
 function drawMarksM(s,sc){PINS.forEach((q,i)=>pinGlyph(q.x*s,q.y*s,i+1,.55*sc,myMarkCol()));for(const q of PING.show)pingGlyph({...q,x:q.x*s,y:q.y*s},.6*sc,sc>1)}
 // off the screen: an arrow at the edge pointing to each pin and ping, with its number (or who pinged) and how far, in metres
@@ -5920,6 +5940,21 @@ async function runChecks(opt){opt=opt||{};const dry=!!opt.dry,full=dry||opt.full
    const id='chk-'+Date.now();NET.room={peers:()=>[{presence:{pg:[{id,x:500,y:700,t:Date.now()}],nm:'Bob',col:'#00ff00',hue:120}}]};pingPoll();const q=PING.show.find(q=>q.nm==='Bob');if(!q||q.x!==500||q.col!=='#00ff00')return'another player\'s ping does not show with their name and colour';pingPoll();if(PING.show.filter(q=>q.nm==='Bob').length!==1)return'the same ping showed twice';
    for(const q of PING.show)q.t0-=PINGT*1000+100;for(const m of PING.out)m.t-=PINGT*1000+100;pingPoll();if(PING.show.length||PING.out.length)return'pings did not go after '+PINGT+' s'}
   finally{[bigMap,mapTab,mapS,mapCam.x,mapCam.y,mapTool,MARKM,NET.room]=k0;setMap(k0[0]);PINS=p0;PING.out=o0;PING.show=s0}return bad||true});
+ t('pins','(0.1.46) the GPS: a line along the asphalt roads from me to pin 1 only when pin 1 can be reached on them: through a big crossroads, not across a gap, not between two roads side by side that do not join, not over a road that is not asphalt, not to a pin far from any road; inside a yard its ends are the road tiles outside its gates',()=>{const k0=[P.x,P.y,P.driving,P.pass,mapTab,mapTool,mapRoad,mapPiece,cash,IN],p0=PINS.slice(),built=[];let bad=null;
+  const c0=-90,r0=-90,ctr=(c,r)=>[(c+.5)*TS,(r+.5)*TS],lay=(c,r,k,pc)=>{mapRoad=k;mapPiece=pc||0;const e=mapAct(c,r,false);if(e)throw new Error('could not lay '+k+' at '+c+','+r+': '+e);built.push([c,r])},go=(c,r)=>{PINS=[{x:ctr(c,r)[0],y:ctr(c,r)[1]}];GPS.key='';return gpsLine()};
+  try{if(IN)exitMine();P.driving=false;P.pass=null;cash=1e7;mapTab='build';mapTool='road';
+   for(let c=c0;c<=c0+2;c++)lay(c,r0,'straight',0);lay(c0+4,r0,'bigX');for(let c=c0+8;c<=c0+10;c++)lay(c,r0,'straight',0);for(let c=c0;c<=c0+1;c++)lay(c,r0+1,'straight',0);   // a road, a big crossroads, a gap, an island; and a short road right beside the first, not joined to it
+   mapTool=null;[P.x,P.y]=ctr(c0,r0);
+   PINS=[];if(gpsLine())return'a route with no pin';
+   {const L=go(c0+4,r0);if(!L)return'no route to the big crossroads\'s middle';if(Math.hypot(L[0][0]-P.x,L[0][1]-P.y)>1||L[L.length-1][0]!==PINS[0].x)return'the line does not run from me to the pin'}
+   if(go(c0+10,r0))return'a route across the gap';
+   mapTool='road';lay(c0+6,r0,'straight',0);lay(c0+7,r0,'straight',0);mapTool=null;{const L=go(c0+10,r0);if(!L)return'no route once the gap is filled';const mid=ctr(c0+4,r0);if(!L.some(q=>q[0]===mid[0]&&q[1]===mid[1]))return'the route does not go through the big crossroads'}
+   if(go(c0+1,r0+1))return'a route to the road right beside mine, which does not join it';
+   RKIND.set(ck(c0+1,r0),'gravel');try{if(go(c0+10,r0))return'a route over a road that is not asphalt'}finally{RKIND.delete(ck(c0+1,r0))}if(!go(c0+10,r0))return'no route once the road is asphalt again';
+   {const k=ck(c0+10,r0);PINS=[{x:ctr(c0+10,r0)[0],y:ctr(c0+10,r0)[1]+5*TS}];GPS.key='';if(gpsLine())return'a route to a pin far from any road'}
+   {const G=myG()||garageB,l=LOTS[G.li];for(const q of GATES(l)){const t=gateTile(l,q),inL=t[0]>=l.c0&&t[0]<l.c1&&t[1]>=l.r0&&t[1]<l.r1,near=(t[0]===l.c0-1||t[0]===l.c1||t[1]===l.r0-1||t[1]===l.r1);if(inL||!near)return'the tile outside a gate ('+q.side+') is '+t+', not just outside the lot'}const e=gpsEnds((l.x0+l.x1)/2,(l.y0+l.y1)/2),w=GATES(l).map(q=>ck(...gateTile(l,q))).filter(isAsph);if(e.join()!==w.join())return'inside a yard the ends are '+e+', not the roads outside its gates ('+w+')'}}
+  catch(e){bad=e.message}
+  finally{mapTab='build';mapTool='del';for(const[c,r]of built.reverse()){try{mapAct(c,r,false)}catch(e){}}[P.x,P.y,P.driving,P.pass,mapTab,mapTool,mapRoad,mapPiece,cash,IN]=k0;PINS=p0;GPS.key=''}return bad||true});
  t('shop','several shops: the Yards card builds another one with its own lot, gate, water tank and pads; its counter sells into its own shelf and NEW PURCHASES pad; its Sell counter buys from its own SELL pad; in the save',()=>{if(IN)exitMine();const c0=[cash,IN,P.x,P.y,PADIN,PADRM];let s2=null,bad=null;try{
    if(!yardCards().includes('shop'))return'no shop card';s2=shAt(60,14);if(!s2)return'no second shop';if(s2===shopB||s2.id==='shop')return'the same shop';const l=LOTS[s2.li];if(l.x1-l.x0!==3*TS||l.y1-l.y0!==3*TS)return'its lot is '+(l.x1-l.x0)/TS+' x '+(l.y1-l.y0)/TS;if(!l.gate)return'no gate';if(!s2.built)return'not built when put down';chkWet();if(!yardTanks(s2.id).length)return'no water tank';if(!yardWet(s2.id))return'no water';
    const z=shopZones(s2),z1=shopZones(shopB);if(Math.hypot(z.spawn.x-z1.spawn.x,z.spawn.y-z1.spawn.y)<TS)return'its pads are the first shop\'s';if(!(z.spawn.x>l.x0&&z.spawn.x<l.x1&&z.spawn.y>l.y0&&z.spawn.y<l.y1&&z.sell.x>l.x0&&z.sell.x<l.x1))return'its pads are not in its yard';
