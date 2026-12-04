@@ -4,6 +4,13 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.49 · 4 Dec 2026
+- **Oil pump.** A new building in the Yards list, built like the fountain: a 3 x 2 yard with two gates, a pump house with a pumpjack, two tanks and taps (the second an upgrade) and a faster pump to buy. Its site needs 50 t each of coal, rock and gravel. Switched on, with a power plant touching it and water in the tank container by its gate, it pumps crude oil (2 L a second per tank), burning the plant's coal and 1 L of water per litre. Its taps fill fuel tanks (fuel trailers, fuel beds, fuel tank containers) with crude oil. Crude oil never refuels anything and nothing pays for it yet: it is for the oil refinery to come.
+- **Fuel stations have owners.** A station belongs to whoever placed it (the host owns the ones nobody placed). Fuel costs €2.50 a litre, and at another player's station that money now goes to its owner. Once an oil pump and an oil refinery both stand fully built on the map, fuel is free at your own station and for the players its owner lists in the station's window. The window and the pump's price board show the price for you.
+- **No cap on the water bill.** The garage tap no longer shuts at €150. Instead, while your bill is unpaid, every factory and foundry puts a barrier on its gates for you, until you pay at your garage.
+- **Pump arrow.** Holding a water pump, the ghost where it goes down shows an arrow the way it will pump.
+- **Seats while driving.** Hovering over the vehicle you drive no longer shows you in your seat while it moves, like its seats.
+
 ## 0.1.48 · 3 Dec 2026
 - **Town presets.** New game first asks where you start: **Line town**, **Grid town**, **Village**, or **Build your own** (the empty map, as before). A town comes with its roads laid and every building set down as a construction site, as if built from the Yards card; the host's garage stands ready. Joining players still get their garage at a random free place.
 - **Every yard that needs power touches a power plant.** Each town has two: the main plant in the middle of a block of the quarry, crusher, iron mine, scrapper, copper mine, foundry and factory, its gate on its own road; the second with the sawmill, the fountain and the lumberyard (which needs no power yet). The coal mine stands across the road from the main plant's gate.
