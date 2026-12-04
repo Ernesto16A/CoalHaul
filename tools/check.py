@@ -83,7 +83,7 @@ async def main():
             os.makedirs(shots, exist_ok=True)
             await pg.screenshot(path=os.path.join(shots, 'after-check.png'))
         await pg.close()
-        # 2. every town preset (0.1.48): all its buildings stand, every yard that needs power touches a power plant, every gate has a road, the roads are all joined, and the player starts in the host's garage
+        # 2. every town preset (0.1.48; the oil block with the refinery, asphalt plant and oil pump since 0.1.51): all its 20 buildings stand, every yard that needs power touches a power plant, every gate has a road, the roads are all joined, and the player starts in the host's garage
         TOWN_JS = """()=>{const on=Object.keys(YB).filter(k=>!isGone(k)),pow=Object.keys(PWANT).filter(k=>!isGone(k)),bad=[];
  for(const k of on){const l=LOTS[YB[k].li];for(const g of GATES(l)){let ok=false;for(const[k2,m]of RC){const[c,r]=k2.split(',').map(Number);if(!(gateBits(c,r)&m))continue;ok=ok||(g.side==='S'&&r*TS===l.y1&&c*TS>=g.a&&c*TS<g.b)||(g.side==='N'&&(r+1)*TS===l.y0&&c*TS>=g.a&&c*TS<g.b)||(g.side==='E'&&c*TS===l.x1&&r*TS>=g.a&&r*TS<g.b)||(g.side==='W'&&(c+1)*TS===l.x0&&r*TS>=g.a&&r*TS<g.b)}if(!ok)bad.push(k+' '+g.side)}}
  const seen=new Set(),st=[[...RC.keys()][0]];while(st.length){const k=st.pop();if(!k||seen.has(k))continue;seen.add(k);const[c,r]=k.split(',').map(Number),m=RC.get(k);for(const d of BDIR)if(m&d.b){const n=ck(c+d.dc,r+d.dr);if(RC.has(n))st.push(n)}}
@@ -102,7 +102,7 @@ async def main():
             await pg.click('#colok')
             await pg.wait_for_timeout(1500)
             t = await pg.evaluate(TOWN_JS)
-            good = not errs and t['n'] == 16 and t['types'] == 15 and not t['nopower'] and not t['gates'] and t['roads'] > 0 and t['joined'] == t['roads'] and not t['built'] and t['garage']
+            good = not errs and t['n'] == 20 and t['types'] == 18 and not t['nopower'] and not t['gates'] and t['roads'] > 0 and t['joined'] == t['roads'] and not t['built'] and t['garage']
             print('  %s town %-8s %d buildings, %d road tiles (%d joined)%s%s%s%s%s' % ('✓' if good else '✗', town, t['n'], t['roads'], t['joined'], '; no power: ' + ', '.join(t['nopower']) if t['nopower'] else '', '; no road at the gate: ' + ', '.join(t['gates']) if t['gates'] else '', '; not a site: ' + ', '.join(t['built']) if t['built'] else '', '' if t['garage'] else '; the player is not in the garage', '; ' + '; '.join(errs[:3]) if errs else ''))
             ok = ok and good
             await pg.close()
