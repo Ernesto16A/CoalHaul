@@ -4,6 +4,12 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.54 · 9 Dec 2026
+- **Zinc mine.** A new card in the Yards list: a mine like the copper mine that digs zinc ore (paid €14 a ton). It starts as a construction site (coal, rock, gravel and planks, like the copper mine), needs power from a plant touching it and water, and loads from its pipe behind the building. Build as many as you like; `/tp zincmine` takes you there.
+- **Brass ingots at the foundry.** The foundry's grate now takes zinc ore. A new product, the brass ingot (worth €12), is made from 0.1 t of copper scrap and 0.1 t of zinc ore. The scrapper turns brass back into copper scrap.
+- **Copper scrap has its own storage at the foundry.** It no longer goes into the copper ore storage, so it is used for brass, not copper ingots. Copper scrap already in a saved foundry stays there as copper ore.
+- **Towns have a zinc mine.** Line town, Grid town and Village each start with a zinc mine site in the oil block, under its power plant. The oil block's road ring is one row bigger, with a short street under the oil pump. In Line town the garage now stands just east of the oil block. Towns you already saved don't change.
+
 ## 0.1.53 · 8 Dec 2026
 - **Grader box: make your own dirt roads.** A new trailer in the shop (Trailers → Grader box, €450) that only a tractor can tow. Press X while stopped: its blade drops and its wings slide out (it gets wider and the tractor crawls). Pull it over grass and every chunk its blade crosses becomes a dirt road, joined to the road you came from, so straights, bends and junctions form by themselves. It's free: it only takes time and twice the fuel while grading. X again folds it up for the trip home. On a touch screen the R button turns into "X mode". New story goal at the end of chapter 7: grade 5 chunks of dirt road.
 - **Towns start on gravel roads.** Line town, Grid town and Village now have gravel streets; asphalt comes from the asphalt plant and the paver. Towns you already saved keep their asphalt.
