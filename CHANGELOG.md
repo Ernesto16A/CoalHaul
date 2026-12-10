@@ -4,6 +4,14 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.55 · 10 Dec 2026
+- **Engines are parts now, like fuel tanks.** There are five sizes, XS to XL, each with more pull and speed but thirstier. Buy them in Shop › Vehicles › Upgrades (€40 to €800) and fit them at the control pad in your garage house from one lying in the house; the old engine goes to the floor. Each vehicle takes up to a certain size (ATV and forklift M; car, pickup, mini-bus and paver L; trucks, crane truck and tractors XL). New vehicles come with an XS engine; there is no engine choice when buying any more.
+- **Turbos.** S, M and L (€150 to €500) add pull and speed on top of the engine. Only the dump truck, semi, crane truck and tractors take one, and a turbo needs a big enough engine: S needs at least M, M needs L, L needs XL.
+- **Gearboxes.** S, M and L (€60 to €400): every vehicle starts with S; M adds a gear and shifts quicker, L adds two gears and shifts quicker still. The paver takes up to M; the forklift and the container carrier keep theirs.
+- **Made in the factory.** All 11 engines, turbos and gearboxes can be made from iron, steel, copper and brass ingots. The factory's input slots now take brass ingots.
+- Selling a vehicle gives half the price of its engine, turbo and gearbox back. The tractors now feel their engine when pulling a load. The container carrier keeps its one engine, so it still drives 10 / 5 km/h.
+- Older saves: Standard, Strong and Powerful engines become S, M and L, and every vehicle gets an S gearbox, so nothing drives differently.
+
 ## 0.1.54 · 9 Dec 2026
 - **Zinc mine.** A new card in the Yards list: a mine like the copper mine that digs zinc ore (paid €14 a ton). It starts as a construction site (coal, rock, gravel and planks, like the copper mine), needs power from a plant touching it and water, and loads from its pipe behind the building. Build as many as you like; `/tp zincmine` takes you there.
 - **Brass ingots at the foundry.** The foundry's grate now takes zinc ore. A new product, the brass ingot (worth €12), is made from 0.1 t of copper scrap and 0.1 t of zinc ore. The scrapper turns brass back into copper scrap.
