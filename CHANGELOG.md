@@ -4,6 +4,11 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.56 · 11 Dec 2026
+- **Beds.** Buy a bed in the shop (€150, it appears on the NEW PURCHASES pad) or make one in the factory from 2 pallets of planks. It takes 2 squares, you carry it with both hands, and R or a middle-click turns it; it fits on a flatbed like a barrier. It goes down only on the floor of a room inside a building (your garage house, a mine, the factory…), not outdoors or in the shop.
+- **Sleeping.** At night, click a bed to get into it. When every player is in bed, the night is skipped and it is 06:00 the next morning (only the clock jumps; mines and factories don't catch up). By day it says "You can only sleep at night". The bed you last slept in is your respawn point, for later.
+- **Fatigue simulation** (Settings › General › Driving, on by default, each player's own). You can get into the dump truck and the semi, but they only drive if you went to bed last night, and never at night (21:00–06:00); getting into a bed counts even if the night isn't skipped. Day 1 is free. The crane truck and the container carrier still drive, but their crane and arm only work under the same rule.
+
 ## 0.1.55 · 10 Dec 2026
 - **Engines are parts now, like fuel tanks.** There are five sizes, XS to XL, each with more pull and speed but thirstier. Buy them in Shop › Vehicles › Upgrades (€40 to €800) and fit them at the control pad in your garage house from one lying in the house; the old engine goes to the floor. Each vehicle takes up to a certain size (ATV and forklift M; car, pickup, mini-bus and paver L; trucks, crane truck and tractors XL). New vehicles come with an XS engine; there is no engine choice when buying any more.
 - **Turbos.** S, M and L (€150 to €500) add pull and speed on top of the engine. Only the dump truck, semi, crane truck and tractors take one, and a turbo needs a big enough engine: S needs at least M, M needs L, L needs XL.
