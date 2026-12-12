@@ -4,6 +4,13 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.57 · 12 Dec 2026
+- **Health, thirst and food** (Settings › General › Survival, on by default, each player's own). A new box beside the cash and clock shows 10 hearts, 10 droplets and 10 burgers. Thirst and food each run out over 3 game days. With either one empty you lose half a heart every game hour; with both at least ¾ full you get half a heart back every game hour.
+- **Dying.** At 0 hearts, what you held drops where you were, and you come back at the building of the bed you last slept in (or your garage house's door) with half health, half water and half food. No cash is lost.
+- **Plastic.** The oil refinery makes plastic exactly like rubber blocks: order it at the desk, 0.1 L of crude oil each, into the crates on its output slots (each panel now picks Rubber block, Plastic or Off).
+- **Bottles.** Make one in the factory from 1 plastic, or buy one empty in the shop for €5. It holds 1 L of water. Fill it by clicking a water tap with it in your hand (your garage house's tap, on the water bill, or a fountain's tap). Or put it down and click it with a hose's end: a tap's hose, or a water pump's OUT hose while the pump is on. Only water goes in. Click a free spot while holding it to drink: each sip is ¼ L and fills a quarter of the thirst bar.
+- **Fix:** the factory forgot orders for its newer products (engines, turbos, gearboxes, beds) when a game was loaded, and didn't share them in multiplayer. It keeps them now.
+
 ## 0.1.56 · 11 Dec 2026
 - **Beds.** Buy a bed in the shop (€150, it appears on the NEW PURCHASES pad) or make one in the factory from 2 pallets of planks. It takes 2 squares, you carry it with both hands, and R or a middle-click turns it; it fits on a flatbed like a barrier. It goes down only on the floor of a room inside a building (your garage house, a mine, the factory…), not outdoors or in the shop.
 - **Sleeping.** At night, click a bed to get into it. When every player is in bed, the night is skipped and it is 06:00 the next morning (only the clock jumps; mines and factories don't catch up). By day it says "You can only sleep at night". The bed you last slept in is your respawn point, for later.
