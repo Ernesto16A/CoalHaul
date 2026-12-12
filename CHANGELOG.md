@@ -4,6 +4,14 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.58 · 13 Dec 2026
+- **A bear comes at night** (with Survival needs on). One a night: at 21:00 it walks in from the map edge nearest you and goes after the nearest player who is outside. On foot it takes half a heart a second while it touches you. Inside a building or a vehicle you are safe, but it shoves any vehicle it walks into and takes 1% of its health a second. At 06:00, if it is still alive, it walks back out.
+- **Kill it with the chainsaw:** hold the saw and keep the button down on the bear. 10 seconds of sawing in total kill it (every player's sawing counts), using about a third of a litre of fuel. A red bar over it shows what is left.
+- **Meat.** A dead bear leaves 4 pieces of raw meat. Hold one and click a free spot to eat it: raw meat fills an eighth of the food bar.
+- **The cooker.** Every power plant's building now has a cooker against its back wall. While the plant gives power (switched on, with coal and water), click it with raw meat in your hands to cook it, at once and for free. Cooked meat fills a quarter of the food bar, and the shop sells it for €15.
+- **Broken-down vehicles limp.** At 0% health a vehicle no longer stops dead: it crawls along at 5 km/h at most, so you can drive it home to repair it (towing still works).
+- **The chainsaw in your hands** now turns with you: you hold it by its body with the bar pointing ahead, whichever way you face (before, facing west you held it by the chain).
+
 ## 0.1.57 · 12 Dec 2026
 - **Health, thirst and food** (Settings › General › Survival, on by default, each player's own). A new box beside the cash and clock shows 10 hearts, 10 droplets and 10 burgers. Thirst and food each run out over 3 game days. With either one empty you lose half a heart every game hour; with both at least ¾ full you get half a heart back every game hour.
 - **Dying.** At 0 hearts, what you held drops where you were, and you come back at the building of the bed you last slept in (or your garage house's door) with half health, half water and half food. No cash is lost.
