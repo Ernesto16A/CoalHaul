@@ -4,6 +4,12 @@ Version numbers: every push to git adds 1 to the last number (0.1.0 → 0.1.1 �
 
 Saves remember the version they were made with. In multiplayer, players must be on the same version: a player on another version is turned away and asked to reload the page.
 
+## 0.1.59 · 13 Dec 2026
+- **Sulfur at the refinery.** A new Sulfur switch in the refinery's window (off at first, so nothing changes until you switch it on): 1 L of crude oil makes 1 L of sulfur, sharing the refinery's 4 L a second with fuel and bitumen. A fourth tap, SULFUR, fills fuel tankers with it. Sulfur rides in fuel tanks only, never mixes, and is never burnt as fuel.
+- **The powder mill**, a new yard in the Yards list (as many as you like; it needs to touch a power plant). Seen from its gate: tip coal onto its grate on the right (€10 a ton), bring sulfur by hose to its SULFUR IN tap on the left, and switched on it mills 1 t of gunpowder a second from 1 t of coal and 100 L of sulfur. Gunpowder comes out of the pipe on its left side into dump trucks, bulk trailers and bulk containers.
+- **Gunpowder** is a new bulk cargo: dark grey, counted on the dashboard, dumped with G.
+- The refinery's four taps stand a little closer together to fit the new one.
+
 ## 0.1.58 · 13 Dec 2026
 - **A bear comes at night** (with Survival needs on). One a night: at 21:00 it walks in from the map edge nearest you and goes after the nearest player who is outside. On foot it takes half a heart a second while it touches you. Inside a building or a vehicle you are safe, but it shoves any vehicle it walks into and takes 1% of its health a second. At 06:00, if it is still alive, it walks back out.
 - **Kill it with the chainsaw:** hold the saw and keep the button down on the bear. 10 seconds of sawing in total kill it (every player's sawing counts), using about a third of a litre of fuel. A red bar over it shows what is left.
